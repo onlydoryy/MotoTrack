@@ -1,75 +1,123 @@
-# React + TypeScript + Vite
+# MotoTrack
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+MotoTrack is a web app for keeping the records of your cars and motorcycles in one place: vehicle details, service history with receipts, documents, and motor tax and NCT expiry dates. Each person signs in to their own account, and their garage is stored in Supabase so it is available on any device.
 
-Currently, two official plugins are available:
+Built with React, TypeScript and Vite, with Supabase for accounts, the database, file storage and Edge Functions.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- **Accounts.** Email and password sign-up and sign-in, a profile with a photo, and Dark and Bright appearance settings.
+- **My Garage.** Add, edit and remove vehicles, each with a photo and its key details.
+- **Service history.** Record services and repairs with the odometer reading, and attach receipt images.
+- **Documents.** Organise each vehicle's documents in your own folders. Documents added with a file are uploaded to private storage and can be downloaded again.
+- **Personal documents.** A separate area for documents that belong to you rather than to a vehicle.
+- **Motor tax and NCT.** Status tiles with expiry dates you set yourself, plus links to the official checking sites. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md).
+- **Share a copy with a buyer.** Send a copy of a vehicle's record to another MotoTrack account. See [Sharing a vehicle](#sharing-a-vehicle).
+- **Import from older versions.** Vehicles saved in the browser by earlier versions of MotoTrack can be imported into your account.
+- **Irish registration lookup (experimental).** Fill in vehicle details from an Irish number plate. This has not been tested with live provider credentials. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the ESLint configuration
+You need Node.js and a Supabase project.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+1. Install dependencies:
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+   ```powershell
+   npm install
+   ```
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+2. Copy `.env.example` to `.env.local` and fill in your Supabase project URL and publishable key:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+   ```
+   VITE_SUPABASE_URL=https://your-project.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
+   ```
 
+   Only these two values belong in the frontend. Never put a service-role key or provider username in a `VITE_` variable. Without them, the app shows a setup screen instead of the sign-in page.
+
+3. Set up the database and functions (see [Supabase setup](#supabase-setup)).
+
+4. Start the dev server:
+
+   ```powershell
+   npm run dev
+   ```
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the Vite dev server. |
+| `npm run build` | Type-checks and builds the app into `dist/`. |
+| `npm run lint` | Runs ESLint. |
+| `npm run preview` | Serves the built `dist/` folder locally. |
+
+## Supabase setup
+
+### Database
+
+Apply the migrations in `supabase/migrations` in filename order, either with the Supabase CLI (`supabase db push`) or by running each file in the SQL editor:
+
+| Migration | Adds |
+| --- | --- |
+| `20261119000100_profile_photos.sql` | The private `profile-photos` bucket (JPEG, PNG or WebP, up to 2 MB). |
+| `20261119000200_personal_documents.sql` | The `personal_documents` table. |
+| `20261126144000_cloud_garage.sql` | The garage tables (`vehicles`, `service_records`, `vehicle_documents`, `service_receipts`, `vehicle_document_folders`), the private `mototrack-files` bucket, and the `save_mototrack_garage` and `load_mototrack_garage` functions. |
+| `20261126160000_preserve_imported_service_mileage.sql` | Keeps original odometer readings and service history when importing older records. |
+| `20261126163000_vehicle_sharing.sql` | The private `mototrack_private` schema and the vehicle-sharing tables and functions. |
+| `20261126171000_vehicle_share_offers.sql` | Share offers that the recipient must accept before the copy reaches their garage. |
+
+Every table has row-level security, so each account can read and change only its own records and files. A garage save runs as one transaction and checks a revision number, so an older device cannot overwrite a newer edit.
+
+### Edge Functions
+
+| Function | Used for | Secrets |
+| --- | --- | --- |
+| `share-vehicle` | Sending a vehicle copy to another account. | Uses `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase provides to Edge Functions automatically. |
+| `vehicle-lookup` | Irish registration lookup. | `REGCHECK_USERNAME`. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md). |
+
+Deploy them with the Supabase CLI:
+
+```powershell
+supabase functions deploy share-vehicle
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+```powershell
+supabase functions deploy vehicle-lookup
+```
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## How data is stored
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- Vehicle details, service history, document folders and personal documents are stored in Supabase Postgres.
+- Vehicle photos, receipt images and uploaded documents are stored in the private `mototrack-files` bucket, in a folder that belongs to your account. Profile photos are stored in `profile-photos`.
+- Earlier versions of MotoTrack kept vehicles in the browser (localStorage key `mototrack-vehicles`). When you sign in on a browser that still has those records, MotoTrack offers **Import browser records**. Once the import succeeds, the browser copy is removed.
 
+## Sharing a vehicle
+
+MotoTrack does not verify or transfer legal ownership. Sharing sends an independent copy of a vehicle's record, which the recipient can use as the starting point for their own records.
+
+1. In **Manage Garage**, choose to share a vehicle and enter the buyer's MotoTrack email address. The buyer needs a verified MotoTrack account.
+2. Choose whether to include service receipts and documents. The vehicle details, photo and service history are always included.
+3. The buyer sees the vehicle under **Add vehicle?** in their **Manage Garage**, with who sent it. It reaches their garage only when they choose **Add vehicle**.
+4. Your own vehicle and its records stay in your garage unchanged. Sending the same vehicle to the same person again does not create a second copy.
+
+## Project layout
+
+```
+src/
+  App.tsx               Main app: garage, vehicle pages, service history, documents
+  AuthGate.tsx          Sign-in, sign-up and the setup screen
+  AccountProfile.tsx    Profile and appearance settings
+  ManageGarage.tsx      Vehicle list, sharing and incoming vehicle offers
+  PersonalDocuments.tsx Personal documents
+  lib/
+    supabase.ts         Supabase client
+    cloudGarage.ts      Loading, saving and importing the garage
+    useCloudGarage.ts   Garage state and the browser-records import
+    useVehicleOffers.ts Incoming vehicle offers
+    legacyGarage.ts     Reading records saved by older versions
+supabase/
+  migrations/           Database schema, policies and functions
+  functions/            Edge Functions (share-vehicle, vehicle-lookup)
+docs/                   Feature notes
 ```
