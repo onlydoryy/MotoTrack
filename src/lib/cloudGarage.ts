@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import type { ReceiptAttachment, ServiceRecord, Vehicle, VehicleDocument } from "./garageTypes";
+import type { ReceiptAttachment, ServiceRecord, Vehicle, VehicleDocument, VehicleMember } from "./garageTypes";
 
 function database() {
   if (!supabase) throw new Error("MotoTrack could not connect to Supabase.");
@@ -77,6 +77,7 @@ type ServiceRow = ReturnType<typeof serviceFields> & { service_receipts: Receipt
 type VehicleRow = ReturnType<typeof vehicleFields> & {
   id: string;
   revision: number;
+  members?: VehicleMember[];
   vehicle_document_folders: FolderRow[];
   vehicle_documents: DocumentRow[];
   service_records: ServiceRow[];
@@ -134,6 +135,7 @@ export async function loadGarage(accountId: string): Promise<Vehicle[]> {
     imagePath: row.image_path ?? undefined,
     dateAdded: Date.parse(row.date_added),
     favorite: row.favorite,
+    members: row.members ?? [],
     engineSizeCc: row.engine_size_cc,
     fuelType: row.fuel_type,
     transmission: row.transmission,
@@ -227,12 +229,25 @@ export async function saveVehicle(accountId: string, next: Vehicle, previous?: V
   return { ...prepared, revision: (prepared.revision ?? 0) + 1 };
 }
 
-export async function removeVehicle(accountId: string, vehicle: Vehicle) {
-  const { error } = await database().rpc("save_mototrack_garage", {
-    expected_account: accountId, changes: [{ id: vehicle.id, revision: vehicle.revision, operation: "delete" }],
+// Removes the vehicle from this garage. Its files are deleted only when nobody else shares it.
+export async function removeVehicle(vehicle: Vehicle) {
+  const { data, error } = await database().rpc("leave_mototrack_vehicle", { vehicle: vehicle.id });
+  if (error) throw error;
+  if (data === true) await removeUnusedFiles(vehicle);
+}
+
+// Names of the other people who share a vehicle, or an empty string.
+export function sharedWith(members: VehicleMember[] | undefined, accountId: string) {
+  return (members ?? []).filter(({ id }) => id !== accountId).map(({ name }) => name).join(", ");
+}
+
+// Invites another verified account to share this vehicle with equal rights.
+export async function inviteVehicleMember(vehicleId: string, email: string) {
+  const { data, error } = await database().rpc("invite_mototrack_vehicle_member", {
+    vehicle: vehicleId, recipient_email: email,
   });
   if (error) throw error;
-  await removeUnusedFiles(vehicle);
+  return data as "invited" | "pending" | "member";
 }
 
 async function removeUnusedFiles(previous?: Vehicle, next?: Vehicle) {

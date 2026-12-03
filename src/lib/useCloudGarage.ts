@@ -3,6 +3,18 @@ import { garageError, importGarage, loadGarage, removeVehicle, saveVehicle } fro
 import { legacyGarageKey, legacyVehicles } from "./legacyGarage";
 import type { Vehicle } from "./garageTypes";
 
+// Keep the current object for vehicles that have not changed, so photos are not reloaded
+// with fresh signed URLs on every background refresh.
+function keepUnchanged(current: Vehicle[], loaded: Vehicle[]) {
+  const previous = new Map(current.map((vehicle) => [vehicle.id, vehicle]));
+  return loaded.map((vehicle) => {
+    const known = previous.get(vehicle.id);
+    const same = known && known.revision === vehicle.revision && known.favorite === vehicle.favorite
+      && JSON.stringify(known.members ?? []) === JSON.stringify(vehicle.members ?? []);
+    return same ? known : vehicle;
+  });
+}
+
 export function useCloudGarage(accountId: string) {
   const [vehicles, setVehicles] = useState<Vehicle[]>([]);
   const [ready, setReady] = useState(false);
@@ -19,6 +31,8 @@ export function useCloudGarage(accountId: string) {
     }
   });
   const writing = useRef(false);
+  // Bumped by every local write so a background refresh that overlapped it is discarded.
+  const writeVersion = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -32,6 +46,39 @@ export function useCloudGarage(accountId: string) {
     return () => { active = false; };
   }, [accountId, loadAttempt]);
 
+  // Pick up edits made by people who share a vehicle, or on another device.
+  useEffect(() => {
+    if (!ready) return;
+    let active = true;
+    let loading = false;
+
+    async function refresh() {
+      if (document.hidden || loading || writing.current) return;
+      const started = writeVersion.current;
+      loading = true;
+      try {
+        const loaded = await loadGarage(accountId);
+        if (active && started === writeVersion.current && !writing.current) {
+          setVehicles((current) => keepUnchanged(current, loaded));
+        }
+      } catch {
+        // The next refresh can recover from a temporary connection failure.
+      } finally {
+        loading = false;
+      }
+    }
+
+    const timer = window.setInterval(() => void refresh(), 30000);
+    window.addEventListener("focus", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [accountId, ready]);
+
   function reload() {
     setError("");
     setReady(false);
@@ -41,6 +88,7 @@ export function useCloudGarage(accountId: string) {
   async function perform(operation: () => Promise<void>) {
     if (!ready || writing.current) return false;
     writing.current = true;
+    writeVersion.current++;
     setBusy(true);
     setError("");
     try {
@@ -51,6 +99,7 @@ export function useCloudGarage(accountId: string) {
       return false;
     } finally {
       writing.current = false;
+      writeVersion.current++;
       setBusy(false);
     }
   }
@@ -67,7 +116,7 @@ export function useCloudGarage(accountId: string) {
 
   function remove(vehicle: Vehicle) {
     return perform(async () => {
-      await removeVehicle(accountId, vehicle);
+      await removeVehicle(vehicle);
       setVehicles((current) => current.filter(({ id }) => id !== vehicle.id));
     });
   }

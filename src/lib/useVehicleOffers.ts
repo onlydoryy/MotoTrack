@@ -1,14 +1,23 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabase";
 
+// "copy": an independent copy of someone's vehicle. "invite": shared access to the same vehicle.
+export type VehicleOfferKind = "copy" | "invite";
+
 export type VehicleOffer = {
   id: string;
+  kind: VehicleOfferKind;
   make: string;
   model: string;
   colour: string;
   registration: string;
   sender_name: string;
 };
+
+const acceptRpc = {
+  copy: ["accept_mototrack_vehicle_share", "share_id"],
+  invite: ["accept_mototrack_vehicle_invite", "invite_id"],
+} as const;
 
 export function useVehicleOffers(accountId: string) {
   const [offers, setOffers] = useState<VehicleOffer[]>([]);
@@ -27,9 +36,16 @@ export function useVehicleOffers(accountId: string) {
       const version = requestVersion.current;
       loading = true;
       try {
-        const { data, error } = await client!.rpc("pending_mototrack_vehicle_shares");
-        if (active && version === requestVersion.current && !error && Array.isArray(data)) {
-          setOffers(data as VehicleOffer[]);
+        const [copies, invites] = await Promise.all([
+          client!.rpc("pending_mototrack_vehicle_shares"),
+          client!.rpc("pending_mototrack_vehicle_invites"),
+        ]);
+        if (active && version === requestVersion.current && !copies.error && !invites.error
+          && Array.isArray(copies.data) && Array.isArray(invites.data)) {
+          setOffers([
+            ...(invites.data as Omit<VehicleOffer, "kind">[]).map((offer) => ({ ...offer, kind: "invite" as const })),
+            ...(copies.data as Omit<VehicleOffer, "kind">[]).map((offer) => ({ ...offer, kind: "copy" as const })),
+          ]);
         }
       } catch {
         // A later refresh can recover from a temporary connection failure.
@@ -50,23 +66,28 @@ export function useVehicleOffers(accountId: string) {
     };
   }, [accountId]);
 
-  async function accept(id: string) {
+  async function respond(offer: VehicleOffer, accept: boolean) {
     if (!supabase || accepting) return false;
-    setAccepting(id);
+    setAccepting(offer.id);
     setError("");
     try {
-      const { error } = await supabase.rpc("accept_mototrack_vehicle_share", { share_id: id });
+      const [name, argument] = accept ? acceptRpc[offer.kind] : ["decline_mototrack_vehicle_invite", "invite_id"];
+      const { error } = await supabase.rpc(name, { [argument]: offer.id });
       if (error) throw error;
       requestVersion.current++;
-      setOffers((current) => current.filter((offer) => offer.id !== id));
+      setOffers((current) => current.filter(({ id }) => id !== offer.id));
       return true;
     } catch {
-      setError("Could not add this vehicle. Try again.");
+      setError(accept ? "Could not add this vehicle. Try again." : "Could not decline this invitation. Try again.");
       return false;
     } finally {
       setAccepting(null);
     }
   }
 
-  return { offers, accepting, error, accept };
+  return {
+    offers, accepting, error,
+    accept: (offer: VehicleOffer) => respond(offer, true),
+    decline: (offer: VehicleOffer) => respond(offer, false),
+  };
 }

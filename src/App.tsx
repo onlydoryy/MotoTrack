@@ -11,7 +11,7 @@ import { supabase } from "./lib/supabase";
 
 import { useCloudGarage } from "./lib/useCloudGarage";
 import { useVehicleOffers } from "./lib/useVehicleOffers";
-import { downloadVehicleDocument } from "./lib/cloudGarage";
+import { downloadVehicleDocument, sharedWith } from "./lib/cloudGarage";
 import type { DocumentFolder, ReceiptAttachment, ServiceKind, ServiceRecord, Vehicle, VehicleDocument, VehicleType } from "./lib/garageTypes";
 
 type Tab = "info" | "service" | "documents";
@@ -661,7 +661,12 @@ function App({ user, onSignOut }: { user: User; onSignOut: () => Promise<void> }
   // Confirm before deleting a vehicle and its associated history.
   async function deleteVehicle(id: string) {
     const vehicle = vehicles.find((item) => item.id === id);
-    if (!vehicle || !window.confirm("Delete this vehicle and its records? This cannot be undone.")) return;
+    if (!vehicle) return;
+    const others = sharedWith(vehicle.members, user.id);
+    const question = others
+      ? `Remove this vehicle from your garage? ${others} will keep it and its records. You can only get it back if they invite you again.`
+      : "Delete this vehicle and its records? This cannot be undone.";
+    if (!window.confirm(question)) return;
     if (await garage.remove(vehicle)) setSelectedId(null);
   }
 
@@ -683,11 +688,12 @@ function App({ user, onSignOut }: { user: User; onSignOut: () => Promise<void> }
       {page && page !== "profile" && <main className="account-page">
         <a className="account-back" href="#garage" onClick={() => { setSelectedId(null); cancelEditingInfo(); }}>← My Garage</a>
         {page === "documents" && <PersonalDocuments userId={user.id} />}
-        {page === "manage-garage" && garage.ready && <div inert={garage.busy}><ManageGarage vehicles={vehicles}
+        {page === "manage-garage" && garage.ready && <div inert={garage.busy}><ManageGarage accountId={user.id} vehicles={vehicles}
           offers={vehicleOffers.offers} acceptingOffer={vehicleOffers.accepting} offerError={vehicleOffers.error}
-          onAcceptOffer={(id) => void garage.perform(async () => {
-            if (await vehicleOffers.accept(id)) garage.reload();
+          onAcceptOffer={(offer) => void garage.perform(async () => {
+            if (await vehicleOffers.accept(offer)) garage.reload();
           })}
+          onDeclineOffer={(offer) => void vehicleOffers.decline(offer)}
           onDelete={deleteVehicle} onEdit={vehicleId => {
           const vehicle = vehicles.find(item => item.id === vehicleId);
           if (!vehicle) return;
@@ -905,8 +911,12 @@ function App({ user, onSignOut }: { user: User; onSignOut: () => Promise<void> }
                       <div className="vehicle-detail-item vehicle-detail-notes"><span>Notes</span><strong>{selectedVehicle.notes || "No notes added"}</strong></div>
                     </div>
                     <div className="panel-footer info-view-footer">
-                      <span className="save-hint">Saved to your MotoTrack account.</span>
-                      <button className="button button-danger-ghost" onClick={() => deleteVehicle(selectedVehicle.id)}>Delete vehicle</button>
+                      <span className="save-hint">{sharedWith(selectedVehicle.members, user.id)
+                        ? `Shared with ${sharedWith(selectedVehicle.members, user.id)}. Changes are saved for everyone.`
+                        : "Saved to your MotoTrack account."}</span>
+                      <button className="button button-danger-ghost" onClick={() => deleteVehicle(selectedVehicle.id)}>
+                        {sharedWith(selectedVehicle.members, user.id) ? "Remove from my garage" : "Delete vehicle"}
+                      </button>
                     </div>
                   </>
                 )}

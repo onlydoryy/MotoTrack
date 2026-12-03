@@ -37,6 +37,9 @@ export type DocumentFolder = {
   name: string;
 };
 
+// An account that shares a vehicle. Every member has the same rights.
+export type VehicleMember = { id: string; name: string };
+
 // Complete saved vehicle shape, including service history and document metadata.
 export type Vehicle = {
   id: string;
@@ -66,6 +69,7 @@ export type Vehicle = {
   revision?: number;
   dateAdded: number;
   favorite?: boolean;
+  members?: VehicleMember[];
   serviceRecords: ServiceRecord[];
   documents: VehicleDocument[];
   documentFolders: DocumentFolder[];
