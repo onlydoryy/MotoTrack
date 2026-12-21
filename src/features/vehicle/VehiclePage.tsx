@@ -9,6 +9,7 @@ import OverviewTab from "./OverviewTab";
 import DetailsTab from "./DetailsTab";
 import HistoryTab from "../service/HistoryTab";
 import DocumentsTab from "../documents/DocumentsTab";
+import FuelTab from "../fuel/FuelTab";
 import "./vehicle.css";
 
 type Props = { vehicle: Vehicle; tab: VehicleTab; garage: Garage };
@@ -18,6 +19,7 @@ export default function VehiclePage({ vehicle, tab, garage }: Props) {
   const tabs: { id: VehicleTab; label: string; icon: IconName; count?: number }[] = [
     { id: "overview", label: "Overview", icon: "grid" },
     { id: "history", label: "Service history", icon: "history", count: vehicle.serviceRecords.length },
+    { id: "fuel", label: "Fuel", icon: "fuel" },
     { id: "documents", label: "Documents", icon: "file", count: vehicle.documents.length },
     { id: "details", label: "Details", icon: "info" },
   ];
@@ -41,6 +43,7 @@ export default function VehiclePage({ vehicle, tab, garage }: Props) {
       <div className="tab-panel animate-in" key={tab}>
         {tab === "overview" && <OverviewTab vehicle={vehicle} garage={garage} />}
         {tab === "history" && <HistoryTab vehicle={vehicle} garage={garage} />}
+        {tab === "fuel" && <FuelTab vehicle={vehicle} garage={garage} />}
         {tab === "documents" && <DocumentsTab vehicle={vehicle} garage={garage} />}
         {tab === "details" && <DetailsTab vehicle={vehicle} garage={garage} />}
       </div>

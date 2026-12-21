@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 import type {
-  Account, InviteResult, PersonalDocument, Theme, Vehicle, VehicleDocument, VehicleOffer,
+  Account, FuelEntry, InviteResult, PersonalDocument, Theme, Vehicle, VehicleDocument, VehicleOffer,
 } from "./types";
 
 // Details a registration lookup can fill in on the Add vehicle form.
@@ -43,6 +43,19 @@ export interface Backend {
   savePersonalDocument(draft: PersonalDocumentDraft): Promise<PersonalDocument>;
   downloadPersonalDocument(doc: PersonalDocument): Promise<void>;
   deletePersonalDocument(doc: PersonalDocument): Promise<void>;
+
+  // Fuel log, stored apart from the garage so fill-ups save instantly.
+  listFuel(vehicleId: string): Promise<FuelEntry[]>;
+  saveFuel(entry: FuelEntry): Promise<FuelEntry>;
+  deleteFuel(entry: FuelEntry): Promise<void>;
+}
+
+// Thrown when the server is missing a feature's database tables (a migration hasn't been applied yet).
+export class FeatureUnavailableError extends Error {
+  constructor(feature: string) {
+    super(`${feature} isn't set up on the server yet.`);
+    this.name = "FeatureUnavailableError";
+  }
 }
 
 export const BackendContext = createContext<Backend | null>(null);

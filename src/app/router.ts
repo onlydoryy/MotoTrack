@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 
 // Every screen in the app, addressed by the URL hash so Back/Forward and bookmarks work.
-export type VehicleTab = "overview" | "history" | "documents" | "details";
-export const vehicleTabs: VehicleTab[] = ["overview", "history", "documents", "details"];
+export type VehicleTab = "overview" | "history" | "fuel" | "documents" | "details";
+export const vehicleTabs: VehicleTab[] = ["overview", "history", "fuel", "documents", "details"];
 
 export type Route =
   | { name: "garage" }

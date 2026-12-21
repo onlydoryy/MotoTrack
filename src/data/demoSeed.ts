@@ -1,6 +1,6 @@
 // Sample vehicles for demo mode. Dates are relative to today so reminders always look realistic.
 import { blankVehicle } from "./types";
-import type { PersonalDocument, ServiceRecord, Vehicle } from "./types";
+import type { FuelEntry, PersonalDocument, ServiceRecord, Vehicle } from "./types";
 
 function isoDaysFromNow(days: number) {
   const date = new Date();
@@ -61,4 +61,29 @@ export function demoPersonalDocuments(): PersonalDocument[] {
     { id: "demo-insurance", category: "Insurance policy", title: "Car insurance · Golf", details: "Policy MT-204-118 · Comprehensive", expiry: isoDaysFromNow(24), filename: null },
     { id: "demo-licence", category: "Driving licence", title: "Full licence (A, B)", details: "", expiry: isoDaysFromNow(2140), filename: null },
   ];
+}
+
+// About five months of realistic fill-ups for the sample vehicles, ending near today's odometer.
+export function demoFuelLog(vehicle: Vehicle): FuelEntry[] {
+  const plans: Record<string, { count: number; gap: number; tank: number; per100: number; price: number; stations: string[] }> = {
+    "171-D-20484": { count: 12, gap: 13, tank: 46, per100: 5.3, price: 1.72, stations: ["Circle K Naas Rd", "Applegreen M7", "Maxol Clondalkin"] },
+    "191-KK-1123": { count: 7, gap: 21, tank: 15, per100: 4.2, price: 1.79, stations: ["Applegreen Kilkenny", "Top Oil Callan"] },
+  };
+  const plan = plans[vehicle.registration];
+  if (!plan) return [];
+  const entries: FuelEntry[] = [];
+  let mileage = vehicle.mileage - 60;
+  for (let index = 0; index < plan.count; index++) {
+    // Small, repeatable variation so the economy chart has some shape.
+    const wobble = Math.sin(index * 1.7) * 0.35;
+    const litres = Math.round((plan.tank * (0.78 + Math.cos(index) * 0.08)) * 100) / 100;
+    const distance = Math.round((litres / (plan.per100 + wobble)) * 100);
+    const price = plan.price + Math.sin(index * 0.9) * 0.04;
+    entries.push({
+      id: crypto.randomUUID(), vehicleId: vehicle.id, date: isoDaysFromNow(-(index * plan.gap + 2)), mileage, litres,
+      cost: Math.round(litres * price * 100) / 100, fullTank: index !== 4, station: plan.stations[index % plan.stations.length], notes: "",
+    });
+    mileage -= distance;
+  }
+  return entries;
 }

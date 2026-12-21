@@ -3,14 +3,15 @@
 import { idb } from "../lib/idb";
 import { saveBlob } from "./backend";
 import type { Backend } from "./backend";
-import { demoPersonalDocuments, demoSeed } from "./demoSeed";
-import type { Account, PersonalDocument, Vehicle } from "./types";
+import { demoFuelLog, demoPersonalDocuments, demoSeed } from "./demoSeed";
+import type { Account, FuelEntry, PersonalDocument, Vehicle } from "./types";
 
 const keys = {
   garage: "garage",
   account: "account",
   avatar: "avatar",
   personal: "personal",
+  fuel: (vehicleId: string) => `fuel:${vehicleId}`,
   file: (path: string) => `file:${path}`,
 };
 
@@ -64,6 +65,16 @@ function stripForStorage(vehicle: Vehicle): Vehicle {
       receipts: (record.receipts ?? []).map((receipt) => ({ ...receipt, image: "" })),
     })),
   };
+}
+
+async function readFuel(vehicleId: string) {
+  const stored = await idb.get<FuelEntry[]>(keys.fuel(vehicleId));
+  if (stored) return stored;
+  // Sample vehicles start with a few months of fill-ups.
+  const vehicle = (await readGarage()).find((item) => item.id === vehicleId);
+  const seeded = vehicle ? demoFuelLog(vehicle) : [];
+  await idb.set(keys.fuel(vehicleId), seeded);
+  return seeded;
 }
 
 async function readGarage() {
@@ -151,6 +162,7 @@ export async function createDemoBackend(): Promise<Backend> {
       const current = garage.find((item) => item.id === vehicle.id);
       for (const path of filePaths(current)) await idb.delete(keys.file(path));
       await idb.set(keys.garage, garage.filter((item) => item.id !== vehicle.id));
+      await idb.delete(keys.fuel(vehicle.id));
     },
 
     async downloadDocument(doc) {
@@ -213,6 +225,20 @@ export async function createDemoBackend(): Promise<Backend> {
       const list = (await idb.get<PersonalDocument[]>(keys.personal)) ?? [];
       await idb.delete(keys.file(`personal/${doc.id}`));
       await idb.set(keys.personal, list.filter((item) => item.id !== doc.id));
+    },
+
+    listFuel: readFuel,
+
+    async saveFuel(entry) {
+      const list = await readFuel(entry.vehicleId);
+      const exists = list.some((item) => item.id === entry.id);
+      await idb.set(keys.fuel(entry.vehicleId), exists ? list.map((item) => item.id === entry.id ? entry : item) : [entry, ...list]);
+      return entry;
+    },
+
+    async deleteFuel(entry) {
+      const list = await readFuel(entry.vehicleId);
+      await idb.set(keys.fuel(entry.vehicleId), list.filter((item) => item.id !== entry.id));
     },
   };
 }

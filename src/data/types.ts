@@ -108,6 +108,22 @@ export type PersonalDocument = {
   filename: string | null;
 };
 
+// One visit to the pump.
+export type FuelEntry = {
+  id: string;
+  vehicleId: string;
+  date: string;
+  // Odometer reading in km.
+  mileage: number;
+  litres: number;
+  // Total paid in euro.
+  cost: number;
+  // Filled to the brim. Consumption is measured between two full fills.
+  fullTank: boolean;
+  station: string;
+  notes: string;
+};
+
 export type Theme = "dark" | "bright";
 
 // The signed-in person, independent of where their data lives.

@@ -1,12 +1,12 @@
 // The Supabase-backed implementation of Backend, used once someone signs in.
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import type { User } from "@supabase/supabase-js";
-import { saveBlob } from "./backend";
+import { FeatureUnavailableError, saveBlob } from "./backend";
 import type { Backend, LookupResult } from "./backend";
 import {
   database, downloadVehicleDocument, importGarage, inviteVehicleMember, loadGarage, removeVehicle, saveVehicle,
 } from "./cloudGarage";
-import type { Account, PersonalDocument, VehicleOffer } from "./types";
+import type { Account, FuelEntry, PersonalDocument, VehicleOffer } from "./types";
 
 const personalColumns = "id,category,title,details,expiry,filename";
 
@@ -37,6 +37,28 @@ export function accountFromUser(user: User): Account {
     displayName: typeof meta.display_name === "string" ? meta.display_name : "",
     theme: meta.theme === "bright" ? "bright" : "dark",
   };
+}
+
+type FuelRow = {
+  id: string; vehicle_id: string; date: string; mileage: number; litres: number | string; cost: number | string;
+  full_tank: boolean; station: string; notes: string;
+};
+const fuelColumns = "id, vehicle_id, date, mileage, litres, cost, full_tank, station, notes";
+
+// Postgres returns numeric columns as strings; convert them back to numbers.
+function fuelFromRow(row: FuelRow): FuelEntry {
+  return {
+    id: row.id, vehicleId: row.vehicle_id, date: row.date, mileage: row.mileage,
+    litres: Number(row.litres), cost: Number(row.cost), fullTank: row.full_tank, station: row.station, notes: row.notes,
+  };
+}
+
+// A missing table means the fuel-log migration hasn't been applied to this project yet.
+function fuelError(error: { code?: string; message?: string }) {
+  if (error.code === "PGRST205" || error.code === "42P01" || /fuel_entries/.test(error.message ?? "")) {
+    return new FeatureUnavailableError("The fuel log");
+  }
+  return error;
 }
 
 export function createCloudBackend(user: User): Backend {
@@ -161,6 +183,28 @@ export function createCloudBackend(user: User): Backend {
     async deletePersonalDocument(doc) {
       const { error } = await db.from("personal_documents").delete().eq("id", doc.id);
       if (error) throw error;
+    },
+
+    async listFuel(vehicleId) {
+      const { data, error } = await db.from("fuel_entries").select(fuelColumns).eq("vehicle_id", vehicleId)
+        .order("date", { ascending: false }).order("mileage", { ascending: false });
+      if (error) throw fuelError(error);
+      return (data as FuelRow[]).map(fuelFromRow);
+    },
+
+    async saveFuel(entry) {
+      const values = {
+        id: entry.id, vehicle_id: entry.vehicleId, date: entry.date, mileage: entry.mileage, litres: entry.litres,
+        cost: entry.cost, full_tank: entry.fullTank, station: entry.station.trim(), notes: entry.notes.trim(),
+      };
+      const { data, error } = await db.from("fuel_entries").upsert(values).select(fuelColumns).single();
+      if (error) throw fuelError(error);
+      return fuelFromRow(data as FuelRow);
+    },
+
+    async deleteFuel(entry) {
+      const { error } = await db.from("fuel_entries").delete().eq("id", entry.id);
+      if (error) throw fuelError(error);
     },
   };
 }

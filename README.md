@@ -9,6 +9,7 @@ Built with React, TypeScript and Vite, with Supabase for accounts, the database,
 - **Garage dashboard.** Every vehicle at a glance, with search (including service history), type filters, sorting, favourites, and a **Needs attention** panel for expired or upcoming renewals, due maintenance and expiring personal documents.
 - **Vehicle overview.** Motor tax and NCT/CVRT cards with links to the official sites, a maintenance schedule estimated from typical intervals, spending and mileage charts, and recent activity.
 - **Service history.** Log services and repairs with the jobs done, odometer reading, cost, garage, notes and receipt photos. Edit or delete records, filter and search them, and log past work at an older mileage.
+- **Fuel log.** Log fill-ups (enter any two of litres, price per litre and total) and see real-world economy in L/100 km and mpg, measured full tank to full tank, plus average price and yearly fuel spend.
 - **Documents.** Organise each vehicle's paperwork into folders, with drag-and-drop upload (PDF, JPG, PNG or WebP up to 10 MB).
 - **Insights.** Monthly spending, servicing vs repairs, cost per kilometre and cost per vehicle across the whole garage.
 - **Calendar reminders.** Export every upcoming renewal as an `.ics` file (with an alert a week before), or add a single motor tax or NCT date from its card.
@@ -74,6 +75,7 @@ Apply the migrations in `supabase/migrations` in filename order, either with the
 | `20261126163000_vehicle_sharing.sql` | The private `mototrack_private` schema and the vehicle-sharing tables and functions. |
 | `20261126171000_vehicle_share_offers.sql` | Share offers that the recipient must accept before the copy reaches their garage. |
 | `20261203120000_shared_vehicles.sql` | Shared vehicles: the `vehicle_members` table, membership-based access rules, invitations and per-member favourites. |
+| `20261221120000_fuel_log.sql` | The `fuel_entries` table for the fuel log. Until it is applied, the Fuel tab shows a "coming soon" message. |
 
 Every table has row-level security, so an account can read and change only the vehicles it is a member of, and their files. A garage save runs as one transaction and checks a revision number, so an older device cannot overwrite a newer edit.
 
@@ -146,10 +148,12 @@ src/
     useVehicleOffers.ts    Incoming copies and shared-vehicle invitations
     insights.ts            Reminders, spending and mileage calculations
     maintenance.ts         Maintenance presets and the service schedule
+    fuel.ts                Fuel economy (full-to-full) and cost calculations
   features/
     garage/                Dashboard, vehicle cards, reminders, add-vehicle flow
     vehicle/               Vehicle page: hero, overview, details, photo crop, exports
     service/               Service history and the log-service dialog
+    fuel/                  Fuel log, economy stats and the fill-up dialog
     documents/             Vehicle documents and folders
     insights/              Garage-wide spending insights
     sharing/               Sharing access and sending copies
