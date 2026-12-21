@@ -2,7 +2,7 @@
 import { daysUntil, expiryStatus } from "../lib/dates";
 import type { Tone } from "../lib/dates";
 import { maintenanceSchedule } from "./maintenance";
-import type { PersonalDocument, Vehicle } from "./types";
+import type { FuelEntry, PersonalDocument, Vehicle } from "./types";
 import { vehicleTitle } from "./types";
 import type { CalendarEvent } from "../lib/calendar";
 
@@ -109,13 +109,25 @@ export type Spending = {
   months: MonthTotal[];
   services: number;
   repairs: number;
+  // Fuel spend over the whole log, and the number of fill-ups (0 when no fuel is passed in).
+  fuel: number;
+  fillCount: number;
 };
 
 const monthLabel = new Intl.DateTimeFormat("en-IE", { month: "short" });
 
-export function spending(vehicles: Vehicle[], monthCount = 12): Spending {
+// Running costs for the given vehicles. Pass their fill-ups to include fuel in every figure.
+export function spending(vehicles: Vehicle[], monthCount = 12, fuelEntries: FuelEntry[] = []): Spending {
   const records = vehicles.flatMap((vehicle) => vehicle.serviceRecords);
-  const total = records.reduce((sum, record) => sum + (record.cost || 0), 0);
+  const ids = new Set(vehicles.map((vehicle) => vehicle.id));
+  const fills = fuelEntries.filter((entry) => ids.has(entry.vehicleId));
+  // Everything that cost money, as dated amounts.
+  const costs = [
+    ...records.map((record) => ({ date: record.date, cost: record.cost || 0 })),
+    ...fills.map((entry) => ({ date: entry.date, cost: entry.cost || 0 })),
+  ];
+  const fuel = fills.reduce((sum, entry) => sum + entry.cost, 0);
+  const total = costs.reduce((sum, item) => sum + item.cost, 0);
   const year = String(new Date().getFullYear());
 
   // Build the last `monthCount` calendar months, oldest first.
@@ -129,28 +141,33 @@ export function spending(vehicles: Vehicle[], monthCount = 12): Spending {
     cursor.setMonth(cursor.getMonth() + 1);
   }
   const byKey = new Map(months.map((month) => [month.key, month]));
-  for (const record of records) {
-    const month = byKey.get(record.date.slice(0, 7));
-    if (month) month.total += record.cost || 0;
+  for (const item of costs) {
+    const month = byKey.get(item.date.slice(0, 7));
+    if (month) month.total += item.cost;
   }
 
   // Cost per km uses the spread of recorded mileage per vehicle.
   let distance = 0;
   for (const vehicle of vehicles) {
-    const readings = vehicle.serviceRecords.map((record) => record.mileage).filter((value) => value > 0);
+    const readings = [
+      ...vehicle.serviceRecords.map((record) => record.mileage),
+      ...fills.filter((entry) => entry.vehicleId === vehicle.id).map((entry) => entry.mileage),
+    ].filter((value) => value > 0);
     if (readings.length) distance += Math.max(vehicle.mileage, ...readings) - Math.min(...readings);
   }
 
   return {
     total,
     last12Months: months.reduce((sum, month) => sum + month.total, 0),
-    thisYear: records.filter((record) => record.date.startsWith(year)).reduce((sum, record) => sum + (record.cost || 0), 0),
+    thisYear: costs.filter((item) => item.date.startsWith(year)).reduce((sum, item) => sum + item.cost, 0),
     recordCount: records.length,
-    averagePerRecord: records.length ? total / records.length : 0,
+    averagePerRecord: records.length ? (total - fuel) / records.length : 0,
     costPerKm: distance >= 500 && total > 0 ? total / distance : null,
     months,
     services: records.filter((record) => record.kind !== "Repair").length,
     repairs: records.filter((record) => record.kind === "Repair").length,
+    fuel,
+    fillCount: fills.length,
   };
 }
 

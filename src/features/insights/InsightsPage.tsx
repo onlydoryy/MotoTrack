@@ -7,18 +7,20 @@ import Icon from "../../components/Icon";
 import EmptyState from "../../components/EmptyState";
 import BarChart from "../../components/charts/BarChart";
 import { routeHref } from "../../app/router";
+import { useGarageFuel } from "./useGarageFuel";
 import "./insights.css";
 
 // Garage-wide running costs: totals, monthly spending and a per-vehicle breakdown.
 export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
   const [vehicleId, setVehicleId] = useState("all");
   const scope = vehicleId === "all" ? vehicles : vehicles.filter((vehicle) => vehicle.id === vehicleId);
-  const money = useMemo(() => spending(scope), [scope]);
+  const fuel = useGarageFuel(vehicles);
+  const money = useMemo(() => spending(scope, 12, fuel), [scope, fuel]);
 
-  // Per-vehicle totals, largest first, for the breakdown bars.
+  // Per-vehicle totals (servicing, repairs and fuel), largest first, for the breakdown bars.
   const perVehicle = useMemo(() => vehicles
-    .map((vehicle) => ({ vehicle, total: vehicle.serviceRecords.reduce((sum, record) => sum + record.cost, 0) }))
-    .sort((a, b) => b.total - a.total), [vehicles]);
+    .map((vehicle) => ({ vehicle, total: spending([vehicle], 12, fuel).total }))
+    .sort((a, b) => b.total - a.total), [vehicles, fuel]);
   const top = Math.max(...perVehicle.map((entry) => entry.total), 1);
 
   // Where the money goes: the jobs that cost the most in total.
@@ -31,8 +33,9 @@ export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
         totals.set(key, { total: entry.total + record.cost, count: entry.count + 1 });
       }
     }
+    if (money.fillCount) totals.set("Fuel", { total: money.fuel, count: money.fillCount });
     return [...totals.entries()];
-  }, [scope]);
+  }, [scope, money.fuel, money.fillCount]);
 
   if (!vehicles.length) {
     return (
@@ -78,12 +81,14 @@ export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
         <section className="card card-pad insights-monthly">
           <header className="section-header">
             <h2>Monthly spending</h2>
-            <span className="muted">{formatNumber(money.recordCount)} records · avg {formatCurrency(money.averagePerRecord, true)}</span>
+            <span className="muted">
+              {money.fillCount ? "Servicing, repairs and fuel" : `${formatNumber(money.recordCount)} records · avg ${formatCurrency(money.averagePerRecord, true)}`}
+            </span>
           </header>
           {money.total > 0
             ? <BarChart label="Spending per month" height={220} format={(value) => formatCurrency(value, true)}
                 data={money.months.map((month) => ({ key: month.key, label: month.label, value: month.total }))} />
-            : <p className="muted">Costs you add to services and repairs will appear here.</p>}
+            : <p className="muted">Costs you add to services, repairs and fill-ups will appear here.</p>}
         </section>
 
         <section className="card card-pad">
@@ -91,7 +96,7 @@ export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
           <ul className="breakdown">
             {topWork.length ? topWork.map(([label, entry]) => (
               <li key={label}>
-                <span className={`breakdown-dot ${label === "Repairs" ? "is-repair" : ""}`} />
+                <span className={`breakdown-dot ${label === "Repairs" ? "is-repair" : label === "Fuel" ? "is-fuel" : ""}`} />
                 <span>{label}<small className="muted"> · {entry.count}</small></span>
                 <strong>{formatCurrency(entry.total, true)}</strong>
               </li>

@@ -16,6 +16,7 @@
 .breakdown li > span:nth-child(2) { flex: 1; }
 .breakdown-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--brand); }
 .breakdown-dot.is-repair { background: var(--type-motorcycle); }
+.breakdown-dot.is-fuel { background: var(--type-commercial, var(--info)); }
 
 .vehicle-costs { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
 .vehicle-costs a {
