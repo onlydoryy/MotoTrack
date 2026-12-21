@@ -2,19 +2,25 @@
 import { daysUntil, expiryStatus } from "../lib/dates";
 import type { Tone } from "../lib/dates";
 import { maintenanceSchedule } from "./maintenance";
-import type { Vehicle } from "./types";
+import type { PersonalDocument, Vehicle } from "./types";
+import { vehicleTitle } from "./types";
+import type { CalendarEvent } from "../lib/calendar";
 
 // ---------- Reminders ----------
 
 export type Reminder = {
   id: string;
-  vehicleId: string;
+  // The vehicle it belongs to; null for personal documents such as a licence.
+  vehicleId: string | null;
   title: string;
+  // Secondary line, e.g. the vehicle or document name.
+  subtitle?: string;
+  // The due date (ISO), when known.
   detail: string;
   tone: Tone;
   // Sort key: lower means more urgent.
   urgency: number;
-  kind: "tax" | "test" | "maintenance";
+  kind: "tax" | "test" | "maintenance" | "document";
 };
 
 // The name of the roadworthiness test for a vehicle type, or null when none applies.
@@ -24,8 +30,17 @@ export function testName(vehicle: Pick<Vehicle, "type">) {
 }
 
 // Everything that needs attention soon (or is overdue) across the given vehicles.
-export function reminders(vehicles: Vehicle[]): Reminder[] {
+export function reminders(vehicles: Vehicle[], documents: PersonalDocument[] = []): Reminder[] {
   const list: Reminder[] = [];
+  for (const doc of documents) {
+    const status = expiryStatus(doc.expiry ?? "");
+    if (status.tone !== "bad" && status.tone !== "warning") continue;
+    list.push({
+      id: `document-${doc.id}`, vehicleId: null, kind: "document",
+      title: `${doc.category || "Document"} ${status.tone === "bad" ? "expired" : "expires soon"}`,
+      subtitle: doc.title, detail: doc.expiry ?? "", tone: status.tone, urgency: status.daysLeft ?? 0,
+    });
+  }
   for (const vehicle of vehicles) {
     const checks: { kind: "tax" | "test"; label: string; date: string }[] = [
       { kind: "tax", label: "Motor tax", date: vehicle.taxExpiry },
@@ -52,6 +67,31 @@ export function reminders(vehicles: Vehicle[]): Reminder[] {
     }
   }
   return list.sort((a, b) => a.urgency - b.urgency);
+}
+
+// Calendar events for every recorded renewal date that is today or later.
+export function renewalEvents(vehicles: Vehicle[], documents: PersonalDocument[] = []): CalendarEvent[] {
+  const events: CalendarEvent[] = [];
+  for (const vehicle of vehicles) {
+    const name = `${vehicleTitle(vehicle)}${vehicle.registration ? ` (${vehicle.registration})` : ""}`;
+    const test = testName(vehicle);
+    const dates = [
+      { key: "tax", label: "Motor tax", date: vehicle.taxExpiry },
+      ...(test ? [{ key: "test", label: test, date: vehicle.testExpiry }] : []),
+    ];
+    for (const item of dates) {
+      if ((daysUntil(item.date) ?? -1) < 0) continue;
+      events.push({
+        uid: `${vehicle.id}-${item.key}`, date: item.date, title: `${item.label} due · ${name}`,
+        description: `${item.label} for ${name} expires today. Logged in MotoTrack.`,
+      });
+    }
+  }
+  for (const doc of documents) {
+    if (!doc.expiry || (daysUntil(doc.expiry) ?? -1) < 0) continue;
+    events.push({ uid: `document-${doc.id}`, date: doc.expiry, title: `${doc.title} expires`, description: `${doc.category}: ${doc.title}` });
+  }
+  return events.sort((a, b) => a.date.localeCompare(b.date));
 }
 
 // ---------- Spending ----------

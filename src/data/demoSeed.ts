@@ -1,6 +1,6 @@
 // Sample vehicles for demo mode. Dates are relative to today so reminders always look realistic.
 import { blankVehicle } from "./types";
-import type { ServiceRecord, Vehicle } from "./types";
+import type { PersonalDocument, ServiceRecord, Vehicle } from "./types";
 
 function isoDaysFromNow(days: number) {
   const date = new Date();
@@ -52,5 +52,13 @@ export function demoSeed(): Vehicle[] {
         repair(410, 16_400, 230, "Rear tyre puncture – replaced tyre", "Two Wheels Garage"),
       ],
     }),
+  ];
+}
+
+// Sample personal documents: an insurance policy close to renewal and a long-valid licence.
+export function demoPersonalDocuments(): PersonalDocument[] {
+  return [
+    { id: "demo-insurance", category: "Insurance policy", title: "Car insurance · Golf", details: "Policy MT-204-118 · Comprehensive", expiry: isoDaysFromNow(24), filename: null },
+    { id: "demo-licence", category: "Driving licence", title: "Full licence (A, B)", details: "", expiry: isoDaysFromNow(2140), filename: null },
   ];
 }

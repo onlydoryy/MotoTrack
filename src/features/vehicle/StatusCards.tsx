@@ -9,6 +9,9 @@ import Icon from "../../components/Icon";
 import type { IconName } from "../../components/Icon";
 import StatusChip from "../../components/StatusChip";
 import { useUi } from "../../components/ui";
+import { saveBlob } from "../../data/backend";
+import { renewalEvents } from "../../data/insights";
+import { calendarBlob } from "../../lib/calendar";
 
 type Field = "taxExpiry" | "testExpiry";
 
@@ -49,6 +52,15 @@ function StatusCard({ field, title, icon, site, vehicle, garage }: CardProps) {
     }
   }
 
+  // Download a single .ics event for this renewal date.
+  function addToCalendar() {
+    const kind = field === "taxExpiry" ? "tax" : "test";
+    const event = renewalEvents([vehicle]).find((item) => item.uid.endsWith(`-${kind}`));
+    if (!event) return;
+    saveBlob(calendarBlob([event]), `${title.toLowerCase().replace(/\s+/g, "-")}-${vehicle.registration || "vehicle"}.ics`);
+    ui.toast("Calendar event downloaded. Open it to add the reminder.");
+  }
+
   return (
     <section className={`status-card card tone-${status.tone}`}>
       <header>
@@ -60,7 +72,7 @@ function StatusCard({ field, title, icon, site, vehicle, garage }: CardProps) {
         <form className="status-card-form" onSubmit={save}>
           <label className="field">
             <span>Expiry date</span>
-            <input type="date" value={value} onChange={(event) => setValue(event.target.value)} autoFocus />
+            <input type="date" value={value} onChange={(event) => setValue(event.target.value)} data-autofocus autoFocus />
           </label>
           <div className="form-actions">
             <button type="button" className="btn btn-sm" onClick={() => { setEditing(false); setValue(vehicle[field]); }}>Cancel</button>
@@ -81,6 +93,11 @@ function StatusCard({ field, title, icon, site, vehicle, garage }: CardProps) {
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setValue(vehicle[field]); setEditing(true); }}>
               <Icon name="pencil" size={15} /> {vehicle[field] ? "Change date" : "Add date"}
             </button>
+            {status.daysLeft !== null && status.daysLeft >= 0 && (
+              <button type="button" className="btn btn-ghost btn-sm" onClick={addToCalendar} title="Add to calendar">
+                <Icon name="calendar" size={15} /> Remind me
+              </button>
+            )}
             <a className="btn btn-ghost btn-sm" href={site.href} target="_blank" rel="noopener noreferrer">
               {site.label} <Icon name="external" size={14} />
             </a>

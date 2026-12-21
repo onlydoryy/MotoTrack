@@ -3,7 +3,7 @@
 import { idb } from "../lib/idb";
 import { saveBlob } from "./backend";
 import type { Backend } from "./backend";
-import { demoSeed } from "./demoSeed";
+import { demoPersonalDocuments, demoSeed } from "./demoSeed";
 import type { Account, PersonalDocument, Vehicle } from "./types";
 
 const keys = {
@@ -183,7 +183,11 @@ export async function createDemoBackend(): Promise<Backend> {
     },
 
     async listPersonalDocuments() {
-      return (await idb.get<PersonalDocument[]>(keys.personal)) ?? [];
+      const stored = await idb.get<PersonalDocument[]>(keys.personal);
+      if (stored) return stored;
+      const seeded = demoPersonalDocuments();
+      await idb.set(keys.personal, seeded);
+      return seeded;
     },
 
     async savePersonalDocument({ file, ...draft }) {

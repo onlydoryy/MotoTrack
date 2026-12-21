@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import type { Garage } from "../../data/useGarage";
 import { vehicleTypes } from "../../data/types";
-import type { VehicleType } from "../../data/types";
+import type { PersonalDocument, VehicleType } from "../../data/types";
+import { useBackend } from "../../data/backend";
 import { reminders, spending } from "../../data/insights";
 import { formatCurrency, plural } from "../../lib/format";
 import Icon from "../../components/Icon";
@@ -52,6 +53,14 @@ export default function GaragePage({ garage, onAdd, displayName }: Props) {
   const { vehicles } = garage;
   const [search, setSearch] = useState("");
   const [prefs, setPrefs] = useState(readPrefs);
+  const backend = useBackend();
+  // Personal documents (licence, insurance…) feed expiry reminders. Failing to load them is not fatal.
+  const [documents, setDocuments] = useState<PersonalDocument[]>([]);
+  useEffect(() => {
+    let active = true;
+    backend.listPersonalDocuments().then((list) => { if (active) setDocuments(list); }, () => undefined);
+    return () => { active = false; };
+  }, [backend]);
 
   function updatePrefs(next: Partial<Prefs>) {
     const merged = { ...prefs, ...next };
@@ -60,7 +69,7 @@ export default function GaragePage({ garage, onAdd, displayName }: Props) {
   }
 
   const presentTypes = vehicleTypes.filter((type) => vehicles.some((vehicle) => vehicle.type === type));
-  const due = useMemo(() => reminders(vehicles), [vehicles]);
+  const due = useMemo(() => reminders(vehicles, documents), [vehicles, documents]);
   const money = useMemo(() => spending(vehicles), [vehicles]);
 
   // Search covers make, model, registration, colour, notes and service history.
@@ -134,7 +143,7 @@ export default function GaragePage({ garage, onAdd, displayName }: Props) {
         </dl>
       </section>
 
-      <RemindersPanel items={due} vehicles={vehicles} />
+      <RemindersPanel items={due} vehicles={vehicles} documents={documents} />
 
       <section className="garage-toolbar" aria-label="Find vehicles">
         <label className="search garage-search">

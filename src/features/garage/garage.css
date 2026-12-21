@@ -40,8 +40,11 @@
   display: grid; place-items: center; width: 42px; height: 42px; flex: none;
   border-radius: 12px; background: var(--good-soft); color: var(--good);
 }
-.reminders-header { display: flex; align-items: center; justify-content: space-between; margin: 0 4px 10px; }
-.reminders-header h2 { display: flex; align-items: center; gap: 8px; font-size: 1rem; }
+.reminders-header { display: flex; align-items: center; gap: 10px; margin: 0 4px 10px; }
+.reminders-header h2 { display: flex; flex: 1; align-items: center; gap: 8px; font-size: 1rem; }
+.reminders-header .btn { margin: -6px -8px -6px 0; }
+.reminders-header .btn .icon { color: inherit; }
+.reminders-clear-text { flex: 1; }
 .reminders-header .icon { color: var(--warning); }
 
 .reminder-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
