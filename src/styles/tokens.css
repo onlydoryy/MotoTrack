@@ -109,3 +109,37 @@
 
   color-scheme: light;
 }
+
+/* Accent colours, chosen in Settings. Lime (above) is the default. */
+:root[data-accent="blue"] {
+  --brand: #7cc0ff; --brand-strong: #a3d3ff; --brand-ink: #06172a; --link: #9bd0ff;
+  --brand-soft: rgb(124 192 255 / 14%); --canvas-glow: #13202e;
+}
+:root[data-accent="blue"][data-theme="bright"] {
+  --brand: #7cc0ff; --brand-strong: #5aa9f0; --brand-ink: #06172a; --link: #1d5fa8;
+  --brand-soft: rgb(40 120 200 / 13%); --canvas-glow: #dcebf9;
+}
+:root[data-accent="teal"] {
+  --brand: #5fdcc8; --brand-strong: #87e9d9; --brand-ink: #03211c; --link: #8ae8d8;
+  --brand-soft: rgb(95 220 200 / 14%); --canvas-glow: #10231f;
+}
+:root[data-accent="teal"][data-theme="bright"] {
+  --brand: #5fdcc8; --brand-strong: #3fc4af; --brand-ink: #03211c; --link: #0d6b5d;
+  --brand-soft: rgb(20 150 130 / 13%); --canvas-glow: #d6f0ea;
+}
+:root[data-accent="orange"] {
+  --brand: #ffb057; --brand-strong: #ffc584; --brand-ink: #2a1603; --link: #ffc27d;
+  --brand-soft: rgb(255 176 87 / 14%); --canvas-glow: #251c12;
+}
+:root[data-accent="orange"][data-theme="bright"] {
+  --brand: #ffb057; --brand-strong: #f09a36; --brand-ink: #2a1603; --link: #94500a;
+  --brand-soft: rgb(205 120 20 / 13%); --canvas-glow: #f8ead6;
+}
+:root[data-accent="violet"] {
+  --brand: #c3a6ff; --brand-strong: #d5c1ff; --brand-ink: #190a35; --link: #d2bdff;
+  --brand-soft: rgb(195 166 255 / 14%); --canvas-glow: #1d1830;
+}
+:root[data-accent="violet"][data-theme="bright"] {
+  --brand: #c3a6ff; --brand-strong: #ab87f5; --brand-ink: #190a35; --link: #6541b5;
+  --brand-soft: rgb(115 80 200 / 13%); --canvas-glow: #eae3f9;
+}

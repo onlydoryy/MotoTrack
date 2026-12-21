@@ -11,6 +11,7 @@ import StatusChip from "../../components/StatusChip";
 import { useUi } from "../../components/ui";
 import { saveBlob } from "../../data/backend";
 import { renewalEvents } from "../../data/insights";
+import { usePreferences } from "../../lib/preferences";
 import { calendarBlob } from "../../lib/calendar";
 
 type Field = "taxExpiry" | "testExpiry";
@@ -40,6 +41,7 @@ type CardProps = { field: Field; title: string; icon: IconName; site: { href: st
 
 function StatusCard({ field, title, icon, site, vehicle, garage }: CardProps) {
   const ui = useUi();
+  const { reminders } = usePreferences();
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState(vehicle[field]);
   const status = expiryStatus(vehicle[field]);
@@ -93,7 +95,7 @@ function StatusCard({ field, title, icon, site, vehicle, garage }: CardProps) {
             <button type="button" className="btn btn-ghost btn-sm" onClick={() => { setValue(vehicle[field]); setEditing(true); }}>
               <Icon name="pencil" size={15} /> {vehicle[field] ? "Change date" : "Add date"}
             </button>
-            {status.daysLeft !== null && status.daysLeft >= 0 && (
+            {reminders && status.daysLeft !== null && status.daysLeft >= 0 && (
               <button type="button" className="btn btn-ghost btn-sm" onClick={addToCalendar} title="Add to calendar">
                 <Icon name="calendar" size={15} /> Remind me
               </button>

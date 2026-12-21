@@ -4,8 +4,9 @@ import type { Garage } from "../../data/useGarage";
 import { vehicleTypes } from "../../data/types";
 import type { PersonalDocument, VehicleType } from "../../data/types";
 import { useBackend } from "../../data/backend";
-import { reminders, spending } from "../../data/insights";
+import { reminders, remindersOn, spending } from "../../data/insights";
 import { formatCurrency, plural } from "../../lib/format";
+import { usePreferences } from "../../lib/preferences";
 import Icon from "../../components/Icon";
 import { vehicleTypeIcon } from "../../components/vehicleTypeIcon";
 import EmptyState from "../../components/EmptyState";
@@ -51,6 +52,7 @@ type Props = { garage: Garage; onAdd: () => void; displayName: string };
 // The home screen: a summary, what needs attention, and every vehicle.
 export default function GaragePage({ garage, onAdd, displayName }: Props) {
   const { vehicles } = garage;
+  const settings = usePreferences();
   const [search, setSearch] = useState("");
   const [prefs, setPrefs] = useState(readPrefs);
   const backend = useBackend();
@@ -69,7 +71,8 @@ export default function GaragePage({ garage, onAdd, displayName }: Props) {
   }
 
   const presentTypes = vehicleTypes.filter((type) => vehicles.some((vehicle) => vehicle.type === type));
-  const due = useMemo(() => reminders(vehicles, documents), [vehicles, documents]);
+  const showReminders = remindersOn();
+  const due = showReminders ? reminders(vehicles, documents) : [];
   const money = useMemo(() => spending(vehicles), [vehicles]);
 
   // Search covers make, model, registration, colour, notes and service history.
@@ -132,18 +135,22 @@ export default function GaragePage({ garage, onAdd, displayName }: Props) {
             <dt>Vehicles</dt>
             <dd>{vehicles.length}</dd>
           </div>
-          <div>
-            <dt>Spent this year</dt>
-            <dd>{formatCurrency(money.thisYear, true)}</dd>
-          </div>
-          <div className={due.length ? "has-alert" : ""}>
-            <dt>Needs attention</dt>
-            <dd>{due.length || <Icon name="check" size={22} />}</dd>
-          </div>
+          {settings.spending && (
+            <div>
+              <dt>Spent this year</dt>
+              <dd>{formatCurrency(money.thisYear, true)}</dd>
+            </div>
+          )}
+          {showReminders && (
+            <div className={due.length ? "has-alert" : ""}>
+              <dt>Needs attention</dt>
+              <dd>{due.length || <Icon name="check" size={22} />}</dd>
+            </div>
+          )}
         </dl>
       </section>
 
-      <RemindersPanel items={due} vehicles={vehicles} documents={documents} />
+      {showReminders && <RemindersPanel items={due} vehicles={vehicles} documents={documents} />}
 
       <section className="garage-toolbar" aria-label="Find vehicles">
         <label className="search garage-search">
@@ -182,7 +189,7 @@ export default function GaragePage({ garage, onAdd, displayName }: Props) {
       )}
 
       {visible.length ? (
-        <div className="vehicle-grid stagger">
+        <div className={`vehicle-grid stagger ${settings.garageLayout === "compact" ? "is-compact" : ""}`}>
           {visible.map((vehicle, index) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} style={{ "--i": index } as CSSProperties}
               onToggleFavorite={() => void garage.save({ ...vehicle, favorite: !vehicle.favorite })} />

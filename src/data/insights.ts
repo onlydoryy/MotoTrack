@@ -1,5 +1,6 @@
 // Derived numbers for dashboards: reminders, spending and mileage.
 import { daysUntil, expiryStatus } from "../lib/dates";
+import { getPreferences } from "../lib/preferences";
 import type { Tone } from "../lib/dates";
 import { maintenanceSchedule } from "./maintenance";
 import type { FuelEntry, PersonalDocument, Vehicle } from "./types";
@@ -22,6 +23,20 @@ export type Reminder = {
   urgency: number;
   kind: "tax" | "test" | "maintenance" | "document";
 };
+
+// The kinds of reminder switched on in Settings.
+function wantedReminders(): Record<Reminder["kind"], boolean> {
+  const prefs = getPreferences();
+  return {
+    tax: prefs.renewals && prefs.remindTax, test: prefs.renewals && prefs.remindTest,
+    maintenance: prefs.maintenance && prefs.remindMaintenance, document: prefs.personalDocuments && prefs.remindDocuments,
+  };
+}
+
+// Whether there is any kind of reminder left to show.
+export function remindersOn() {
+  return getPreferences().reminders && Object.values(wantedReminders()).some(Boolean);
+}
 
 // The name of the roadworthiness test for a vehicle type, or null when none applies.
 export function testName(vehicle: Pick<Vehicle, "type">) {
@@ -66,30 +81,40 @@ export function reminders(vehicles: Vehicle[], documents: PersonalDocument[] = [
       });
     }
   }
-  return list.sort((a, b) => a.urgency - b.urgency);
+  const wanted = wantedReminders();
+  return list.filter((item) => wanted[item.kind]).sort((a, b) => a.urgency - b.urgency);
 }
 
+// Upcoming renewal dates, limited to the kinds of reminder switched on in Settings.
+export function wantedRenewalEvents(vehicles: Vehicle[], documents: PersonalDocument[]) {
+  const wanted = wantedReminders();
+  return renewalEvents(vehicles, documents).filter((event) => wanted[event.kind]);
+}
+
+type RenewalEvent = CalendarEvent & { kind: "tax" | "test" | "document" };
+
 // Calendar events for every recorded renewal date that is today or later.
-export function renewalEvents(vehicles: Vehicle[], documents: PersonalDocument[] = []): CalendarEvent[] {
-  const events: CalendarEvent[] = [];
+export function renewalEvents(vehicles: Vehicle[], documents: PersonalDocument[] = []): RenewalEvent[] {
+  const events: RenewalEvent[] = [];
+  const alertDays = getPreferences().calendarAlertDays;
   for (const vehicle of vehicles) {
     const name = `${vehicleTitle(vehicle)}${vehicle.registration ? ` (${vehicle.registration})` : ""}`;
     const test = testName(vehicle);
     const dates = [
-      { key: "tax", label: "Motor tax", date: vehicle.taxExpiry },
-      ...(test ? [{ key: "test", label: test, date: vehicle.testExpiry }] : []),
+      { key: "tax" as const, label: "Motor tax", date: vehicle.taxExpiry },
+      ...(test ? [{ key: "test" as const, label: test, date: vehicle.testExpiry }] : []),
     ];
     for (const item of dates) {
       if ((daysUntil(item.date) ?? -1) < 0) continue;
       events.push({
-        uid: `${vehicle.id}-${item.key}`, date: item.date, title: `${item.label} due · ${name}`,
+        kind: item.key, alertDays, uid: `${vehicle.id}-${item.key}`, date: item.date, title: `${item.label} due · ${name}`,
         description: `${item.label} for ${name} expires today. Logged in MotoTrack.`,
       });
     }
   }
   for (const doc of documents) {
     if (!doc.expiry || (daysUntil(doc.expiry) ?? -1) < 0) continue;
-    events.push({ uid: `document-${doc.id}`, date: doc.expiry, title: `${doc.title} expires`, description: `${doc.category}: ${doc.title}` });
+    events.push({ kind: "document", alertDays, uid: `document-${doc.id}`, date: doc.expiry, title: `${doc.title} expires`, description: `${doc.category}: ${doc.title}` });
   }
   return events.sort((a, b) => a.date.localeCompare(b.date));
 }

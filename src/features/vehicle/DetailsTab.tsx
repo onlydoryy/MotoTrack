@@ -4,6 +4,7 @@ import type { Vehicle, VehicleDetails } from "../../data/types";
 import type { Garage } from "../../data/useGarage";
 import { testName } from "../../data/insights";
 import { formatDate, formatMileage } from "../../lib/format";
+import { fromKm, toKm } from "../../lib/units";
 import Icon from "../../components/Icon";
 import { useUi } from "../../components/ui";
 import VehicleFields from "./VehicleFields";
@@ -20,6 +21,8 @@ export default function DetailsTab({ vehicle, garage }: { vehicle: Vehicle; gara
     event.preventDefault();
     if (!draft) return;
     const details = cleanDetails(draft);
+    // Retyping the same reading in miles keeps the exact stored value.
+    details.mileage = toKm(fromKm(details.mileage), vehicle.mileage, details.mileage);
     if (!details.make || !details.model) { setError("Make and model can't be empty."); return; }
     if (details.mileage < vehicle.mileage && !await ui.confirm({
       title: "Lower the odometer reading?",

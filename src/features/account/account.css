@@ -1,4 +1,4 @@
-/* Account pages: profile, settings and personal documents. */
+/* Account pages: profile and personal documents. */
 
 .profile-card { display: grid; gap: 28px; }
 .profile-photo { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 24px; }
@@ -6,51 +6,6 @@
 .profile-photo h2 { font-size: 1.4rem; overflow-wrap: anywhere; }
 .profile-photo-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .profile-form { display: grid; gap: 16px; padding-top: 24px; border-top: 1px solid var(--line); }
-
-.settings-section { display: grid; gap: 16px; margin-bottom: 16px; }
-.settings-section h2 { font-size: 1.05rem; }
-
-.theme-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-.theme-option {
-  position: relative;
-  display: grid;
-  gap: 4px;
-  padding: 12px;
-  border: 1.5px solid var(--line);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  text-align: left;
-  transition: border-color var(--fast) var(--ease), transform var(--fast) var(--ease);
-}
-.theme-option:hover { border-color: var(--line-strong); transform: translateY(-2px); }
-.theme-option[aria-checked="true"] { border-color: var(--brand); }
-.theme-swatch {
-  display: grid;
-  grid-template-columns: 1fr 2fr;
-  grid-template-rows: 1fr 1fr;
-  gap: 6px;
-  height: 84px;
-  margin-bottom: 8px;
-  padding: 8px;
-  border-radius: 10px;
-}
-.theme-swatch span { border-radius: 6px; }
-.theme-swatch span:first-child { grid-row: span 2; }
-.theme-preview-dark .theme-swatch { background: #0a0e13; }
-.theme-preview-dark .theme-swatch span { background: #1d2733; }
-.theme-preview-dark .theme-swatch span:last-child { background: #c6e35c; }
-.theme-preview-bright .theme-swatch { background: #e9edf1; }
-.theme-preview-bright .theme-swatch span { background: #fff; }
-.theme-preview-bright .theme-swatch span:last-child { background: #c6e35c; }
-.theme-check {
-  position: absolute; top: 18px; right: 18px; display: grid; place-items: center; width: 24px; height: 24px;
-  border-radius: 50%; background: var(--brand); color: var(--brand-ink); animation: pop-in var(--normal) var(--ease-spring);
-}
-
-.shortcuts { display: grid; gap: 10px; margin: 0; }
-.shortcuts > div { display: flex; align-items: center; gap: 14px; }
-.shortcuts dt { min-width: 48px; }
-.shortcuts dd { margin: 0; color: var(--ink-2); }
 
 /* ---------- Personal documents ---------- */
 

@@ -3,6 +3,7 @@ import type { Vehicle } from "../../data/types";
 import { vehicleTitle } from "../../data/types";
 import type { Garage } from "../../data/useGarage";
 import { useBackend } from "../../data/backend";
+import { usePreferences } from "../../lib/preferences";
 import Icon from "../../components/Icon";
 import { useUi } from "../../components/ui";
 import { navigate, routeHref } from "../../app/router";
@@ -12,6 +13,7 @@ import { downloadHistoryCsv, printVehicleReport } from "./exportVehicle";
 export default function VehicleActions({ vehicle, garage }: { vehicle: Vehicle; garage: Garage }) {
   const backend = useBackend();
   const ui = useUi();
+  const { sharing } = usePreferences();
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const others = (vehicle.members ?? []).filter((member) => member.id !== backend.account.id);
@@ -61,9 +63,11 @@ export default function VehicleActions({ vehicle, garage }: { vehicle: Vehicle; 
             onClick={() => { setOpen(false); downloadHistoryCsv(vehicle); }}>
             <Icon name="download" /> Export history (CSV)
           </button>
-          <a role="menuitem" href={routeHref({ name: "sharing" })} onClick={() => setOpen(false)}>
-            <Icon name="share" /> Share vehicle
-          </a>
+          {sharing && (
+            <a role="menuitem" href={routeHref({ name: "sharing" })} onClick={() => setOpen(false)}>
+              <Icon name="share" /> Share vehicle
+            </a>
+          )}
           <hr />
           <button type="button" role="menuitem" className="danger" onClick={() => void remove()}>
             <Icon name="trash" /> {others.length ? "Remove from my garage" : "Delete vehicle"}

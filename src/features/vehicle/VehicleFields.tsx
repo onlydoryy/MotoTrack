@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { VehicleDetails, VehicleType } from "../../data/types";
 import { vehicleTypes } from "../../data/types";
 import { testName } from "../../data/insights";
+import { distanceUnit, fromKm, toKm } from "../../lib/units";
 import Icon from "../../components/Icon";
 
 type Props = {
@@ -73,9 +74,9 @@ export default function VehicleFields({ draft, onChange, showAll = false }: Prop
         <div className="form-grid">
           {essentials.map((field) => text(field, field.key === "make" || field.key === "model"))}
           <label className="field">
-            <span>Odometer (km)</span>
-            <input type="number" min={0} step={1} inputMode="numeric" value={draft.mileage || ""} placeholder="0"
-              onChange={(event) => onChange({ mileage: Math.max(0, Math.round(Number(event.target.value) || 0)) })} />
+            <span>Odometer ({distanceUnit()})</span>
+            <input type="number" min={0} step={1} inputMode="numeric" value={fromKm(draft.mileage) || ""} placeholder="0"
+              onChange={(event) => onChange({ mileage: toKm(Math.max(0, Math.round(Number(event.target.value) || 0))) })} />
           </label>
         </div>
       </fieldset>

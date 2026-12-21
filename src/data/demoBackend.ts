@@ -4,6 +4,7 @@ import { idb } from "../lib/idb";
 import { saveBlob } from "./backend";
 import type { Backend } from "./backend";
 import { demoFuelLog, demoPersonalDocuments, demoSeed } from "./demoSeed";
+import { parsePreferences } from "../lib/preferences";
 import type { Account, FuelEntry, PersonalDocument, Vehicle } from "./types";
 
 const keys = {
@@ -105,6 +106,7 @@ export async function createDemoBackend(): Promise<Backend> {
     email: "demo@mototrack.app",
     displayName: saved?.displayName ?? "Demo driver",
     theme: saved?.theme === "bright" ? "bright" : "dark",
+    preferences: parsePreferences(saved?.preferences),
   };
 
   return {
@@ -183,7 +185,7 @@ export async function createDemoBackend(): Promise<Backend> {
 
     async updateAccount(changes) {
       Object.assign(account, changes);
-      await idb.set(keys.account, { displayName: account.displayName, theme: account.theme });
+      await idb.set(keys.account, { displayName: account.displayName, theme: account.theme, preferences: account.preferences });
     },
 
     loadAvatar: async () => (await idb.get<Blob>(keys.avatar)) ?? null,

@@ -6,6 +6,7 @@ import Avatar from "../components/Avatar";
 import { useBackend } from "../data/backend";
 import { useUi } from "../components/ui";
 import type { AccountState } from "../features/account/useAccount";
+import { usePreferences } from "../lib/preferences";
 import { routeHref } from "./router";
 import type { Route } from "./router";
 
@@ -30,6 +31,11 @@ const menuLinks: { name: Route["name"]; label: string; icon: IconName }[] = [
 export default function AppHeader({ route, account, offerCount, onAdd, onSearch }: Props) {
   const backend = useBackend();
   const ui = useUi();
+  const prefs = usePreferences();
+  // Leave out sections switched off in Settings; pending invitations always stay reachable.
+  const hidden: Partial<Record<Route["name"], boolean>> = {
+    insights: !prefs.insights, documents: !prefs.personalDocuments, sharing: !prefs.sharing && offerCount === 0,
+  };
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLDivElement>(null);
   const active = route.name === "vehicle" ? "garage" : route.name;
@@ -69,7 +75,7 @@ export default function AppHeader({ route, account, offerCount, onAdd, onSearch 
         <a className="header-logo" href="#/" aria-label="MotoTrack garage"><Logo /></a>
 
         <nav className="main-nav" aria-label="Main">
-          {mainNav.map((item) => (
+          {mainNav.filter((item) => !hidden[item.name]).map((item) => (
             <a key={item.name} href={routeHref({ name: item.name })} aria-current={active === item.name ? "page" : undefined}>
               <Icon name={item.icon} />
               <span>{item.label}</span>
@@ -83,7 +89,7 @@ export default function AppHeader({ route, account, offerCount, onAdd, onSearch 
             <span>Search</span>
             <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
           </button>
-          <button type="button" className="btn btn-primary header-add" onClick={onAdd} title="Add vehicle (N)">
+          <button type="button" className="btn btn-primary header-add" onClick={onAdd} title={prefs.shortcuts ? "Add vehicle (N)" : "Add vehicle"}>
             <Icon name="plus" />
             <span>Add vehicle</span>
           </button>
@@ -107,7 +113,7 @@ export default function AppHeader({ route, account, offerCount, onAdd, onSearch 
                     <small>{backend.kind === "demo" ? "Demo garage" : account.email}</small>
                   </span>
                 </div>
-                {menuLinks.map((item) => (
+                {menuLinks.filter((item) => !hidden[item.name]).map((item) => (
                   <a key={item.name} role="menuitem" href={routeHref({ name: item.name } as Route)}
                     aria-current={route.name === item.name ? "page" : undefined} onClick={() => setOpen(false)}>
                     <Icon name={item.icon} />

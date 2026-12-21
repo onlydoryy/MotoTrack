@@ -4,6 +4,7 @@ import { vehicleTitle } from "../../data/types";
 import { testName } from "../../data/insights";
 import { expiryStatus } from "../../lib/dates";
 import { formatMileage } from "../../lib/format";
+import { usePreferences } from "../../lib/preferences";
 import Icon from "../../components/Icon";
 import Plate from "../../components/Plate";
 import StatusChip from "../../components/StatusChip";
@@ -14,6 +15,7 @@ type Props = { vehicle: Vehicle; onToggleFavorite: () => void; style?: CSSProper
 
 // One vehicle in the garage grid: photo, name, plate, mileage and renewal status.
 export default function VehicleCard({ vehicle, onToggleFavorite, style }: Props) {
+  const { renewals } = usePreferences();
   const tax = expiryStatus(vehicle.taxExpiry);
   const test = testName(vehicle);
   const testStatus = expiryStatus(vehicle.testExpiry);
@@ -41,10 +43,12 @@ export default function VehicleCard({ vehicle, onToggleFavorite, style }: Props)
           <Plate registration={vehicle.registration} size="sm" />
           <span className="mileage"><Icon name="gauge" size={15} />{formatMileage(vehicle.mileage)}</span>
         </div>
-        <div className="vehicle-card-status">
-          <StatusChip tone={tax.tone}>Tax · {tax.label}</StatusChip>
-          {test && <StatusChip tone={testStatus.tone}>{test} · {testStatus.label}</StatusChip>}
-        </div>
+        {renewals && (
+          <div className="vehicle-card-status">
+            <StatusChip tone={tax.tone}>Tax · {tax.label}</StatusChip>
+            {test && <StatusChip tone={testStatus.tone}>{test} · {testStatus.label}</StatusChip>}
+          </div>
+        )}
       </div>
     </article>
   );

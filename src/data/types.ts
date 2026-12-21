@@ -1,4 +1,5 @@
 // Shared data shapes used across MotoTrack.
+import type { Preferences } from "../lib/preferences";
 
 // Supported vehicle categories.
 export type VehicleType = "Car" | "Motorcycle" | "Commercial" | "Other";
@@ -132,6 +133,7 @@ export type Account = {
   email: string;
   displayName: string;
   theme: Theme;
+  preferences: Preferences;
 };
 
 // Creates an empty vehicle with every field present.

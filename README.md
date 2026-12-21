@@ -9,15 +9,16 @@ Built with React, TypeScript and Vite, with Supabase for accounts, the database,
 - **Garage dashboard.** Every vehicle at a glance, with search (including service history), type filters, sorting, favourites, and a **Needs attention** panel for expired or upcoming renewals, due maintenance and expiring personal documents.
 - **Vehicle overview.** Motor tax and NCT/CVRT cards with links to the official sites, a maintenance schedule estimated from typical intervals, spending and mileage charts, and recent activity.
 - **Service history.** Log services and repairs with the jobs done, odometer reading, cost, garage, notes and receipt photos. Edit or delete records, filter and search them, and log past work at an older mileage.
-- **Fuel log.** Log fill-ups (enter any two of litres, price per litre and total) and see real-world economy in L/100 km and mpg, measured full tank to full tank, plus average price and yearly fuel spend.
+- **Fuel log.** Log fill-ups (enter any two of litres, price per litre and total) and see real-world economy in L/100 km, mpg or km/L, measured full tank to full tank, plus average price and yearly fuel spend.
 - **Documents.** Organise each vehicle's paperwork into folders, with drag-and-drop upload (PDF, JPG, PNG or WebP up to 10 MB).
 - **Insights.** Monthly spending, servicing vs repairs, cost per kilometre and cost per vehicle across the whole garage.
-- **Calendar reminders.** Export every upcoming renewal as an `.ics` file (with an alert a week before), or add a single motor tax or NCT date from its card.
+- **Calendar reminders.** Export every upcoming renewal as an `.ics` file (with an alert a week before, or as early as you like), or add a single motor tax or NCT date from its card.
 - **Exports.** Download a vehicle's history as CSV, or print a tidy history report for a buyer.
 - **Personal documents.** Licence, insurance and breakdown cover, with expiry dates that feed the reminders.
 - **Shared vehicles.** Give another account access to the same vehicle, for example a couple sharing a car. Both can view and edit everything. See [Sharing access to a vehicle](#sharing-access-to-a-vehicle).
 - **Send a copy to a buyer.** Send an independent copy of a vehicle's record to another MotoTrack account. See [Sending a copy](#sending-a-copy).
-- **Accounts.** Email sign-up, password reset, a profile with a photo, and dark or light appearance.
+- **Make it yours.** Switch off any section you don't use (nothing is deleted), choose which reminders appear and how early, and set the theme, accent colour, text size, garage layout, distance and fuel units, currency symbol and date format. Settings are saved to your account.
+- **Accounts.** Email sign-up, password reset and a profile with a photo.
 - **Demo garage.** Try MotoTrack without an account: the demo runs entirely in the browser (IndexedDB) with sample vehicles.
 - **Import from older versions.** Vehicles saved in the browser by earlier versions of MotoTrack can be imported into your account.
 - **Irish registration lookup (experimental).** Fill in vehicle details from an Irish number plate. This has not been tested with live provider credentials. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md).

@@ -5,6 +5,7 @@ import { vehicleTitle } from "../data/types";
 import Icon from "../components/Icon";
 import type { IconName } from "../components/Icon";
 import { vehicleTypeIcon } from "../components/vehicleTypeIcon";
+import { usePreferences } from "../lib/preferences";
 import { navigate } from "./router";
 import type { Route } from "./router";
 import "./command-palette.css";
@@ -34,13 +35,14 @@ const pages: { label: string; icon: IconName; route: Route; keywords: string }[]
   { label: "Sharing & invites", icon: "users", route: { name: "sharing" }, keywords: "share invite copy buyer" },
   { label: "My documents", icon: "file", route: { name: "documents" }, keywords: "licence insurance personal" },
   { label: "Profile", icon: "user", route: { name: "profile" }, keywords: "name photo account" },
-  { label: "Settings", icon: "cog", route: { name: "settings" }, keywords: "theme appearance shortcuts" },
+  { label: "Settings", icon: "cog", route: { name: "settings" }, keywords: "theme appearance shortcuts preferences units miles features customise" },
 ];
 
 // Quick search over vehicles, pages and actions (Ctrl/⌘ + K).
 export default function CommandPalette({ vehicles, theme, onClose, onAddVehicle, onToggleTheme }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const list = useRef<HTMLUListElement>(null);
+  const prefs = usePreferences();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
 
@@ -49,6 +51,10 @@ export default function CommandPalette({ vehicles, theme, onClose, onAddVehicle,
   }, []);
 
   const commands = useMemo<Command[]>(() => {
+    // Pages switched off in Settings aren't offered.
+    const hidden: Partial<Record<Route["name"], boolean>> = {
+      insights: !prefs.insights, documents: !prefs.personalDocuments, sharing: !prefs.sharing,
+    };
     const go = (route: Route) => () => navigate(route);
     return [
       ...vehicles.map((vehicle) => ({
@@ -57,11 +63,11 @@ export default function CommandPalette({ vehicles, theme, onClose, onAddVehicle,
         keywords: `${vehicle.registration} ${vehicle.colour} ${vehicle.type}`,
         run: go({ name: "vehicle", id: vehicle.id, tab: "overview" }),
       })),
-      ...pages.map((page) => ({
+      ...pages.filter((page) => !hidden[page.route.name]).map((page) => ({
         id: `page-${page.route.name}`, group: "Go to" as const, label: page.label, icon: page.icon,
         keywords: page.keywords, run: go(page.route),
       })),
-      { id: "add", group: "Actions", label: "Add a vehicle", hint: "N", icon: "plus", keywords: "new car motorcycle", run: onAddVehicle },
+      { id: "add", group: "Actions", label: "Add a vehicle", hint: prefs.shortcuts ? "N" : undefined, icon: "plus", keywords: "new car motorcycle", run: onAddVehicle },
       ...vehicles.map((vehicle) => ({
         id: `log-${vehicle.id}`, group: "Actions" as const, label: `Service history · ${vehicleTitle(vehicle)}`,
         icon: "wrench" as IconName, keywords: `log service repair ${vehicle.registration}`,
@@ -72,7 +78,7 @@ export default function CommandPalette({ vehicles, theme, onClose, onAddVehicle,
         icon: theme === "dark" ? "sun" : "moon", keywords: "theme appearance dark light", run: onToggleTheme,
       },
     ];
-  }, [vehicles, theme, onAddVehicle, onToggleTheme]);
+  }, [vehicles, theme, prefs, onAddVehicle, onToggleTheme]);
 
   // Every word typed must appear somewhere in the label, hint or keywords.
   const results = useMemo(() => {

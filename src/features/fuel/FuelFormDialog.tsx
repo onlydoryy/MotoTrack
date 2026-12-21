@@ -6,7 +6,8 @@ import { errorMessage } from "../../data/backend";
 import Modal from "../../components/Modal";
 import Icon from "../../components/Icon";
 import { useUi } from "../../components/ui";
-import { formatCurrency, todayIso } from "../../lib/format";
+import { currencySymbol, formatCurrency, todayIso } from "../../lib/format";
+import { distanceName, distanceUnit, fromKm, toKm } from "../../lib/units";
 import type { FuelLog } from "./useFuelLog";
 
 type Props = { vehicle: Vehicle; garage: Garage; log: FuelLog; entry?: FuelEntry; onClose: () => void };
@@ -18,7 +19,7 @@ const parseNumber = (value: string) => Number(value.trim().replace(",", "."));
 export default function FuelFormDialog({ vehicle, garage, log, entry, onClose }: Props) {
   const ui = useUi();
   const [date, setDate] = useState(entry?.date ?? todayIso());
-  const [mileage, setMileage] = useState(entry ? String(entry.mileage) : "");
+  const [mileage, setMileage] = useState(entry ? String(fromKm(entry.mileage)) : "");
   const [litres, setLitres] = useState(entry ? String(entry.litres) : "");
   const [total, setTotal] = useState(entry?.cost ? String(entry.cost) : "");
   const [price, setPrice] = useState(entry && entry.litres ? (entry.cost / entry.litres).toFixed(3) : "");
@@ -49,10 +50,10 @@ export default function FuelFormDialog({ vehicle, garage, log, entry, onClose }:
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    const reading = Math.round(parseNumber(mileage));
+    const reading = toKm(Math.round(parseNumber(mileage)), entry?.mileage, vehicle.mileage);
     const amount = parseNumber(litres);
     const cost = total.trim() ? parseNumber(total) : 0;
-    if (!mileage.trim() || !Number.isFinite(reading) || reading < 0) { setError("Enter the odometer reading in km."); return; }
+    if (!mileage.trim() || !Number.isFinite(reading) || reading < 0) { setError(`Enter the odometer reading in ${distanceName()}.`); return; }
     if (!Number.isFinite(amount) || amount <= 0 || amount > 2000) { setError("Enter how many litres went in."); return; }
     if (!Number.isFinite(cost) || cost < 0) { setError("Enter the total paid as a number, e.g. 72.40."); return; }
 
@@ -78,20 +79,20 @@ export default function FuelFormDialog({ vehicle, garage, log, entry, onClose }:
         <fieldset disabled={saving} className="plain-fieldset">
           <div className="form-grid">
             <label className="field">
-              <span>Odometer (km)</span>
+              <span>Odometer ({distanceUnit()})</span>
               <input type="number" inputMode="numeric" min={0} value={mileage} onChange={(event) => setMileage(event.target.value)}
-                placeholder={vehicle.mileage ? String(vehicle.mileage) : "e.g. 84250"} data-autofocus />
+                placeholder={vehicle.mileage ? String(fromKm(vehicle.mileage)) : "e.g. 84250"} data-autofocus />
             </label>
             <label className="field">
               <span>Litres</span>
               <input type="text" inputMode="decimal" value={litres} onChange={(event) => changeLitres(event.target.value)} placeholder="e.g. 42.5" />
             </label>
             <label className="field">
-              <span>Price per litre (€)</span>
+              <span>Price per litre ({currencySymbol()})</span>
               <input type="text" inputMode="decimal" value={price} onChange={(event) => changePrice(event.target.value)} placeholder="e.g. 1.749" />
             </label>
             <label className="field">
-              <span>Total paid (€)</span>
+              <span>Total paid ({currencySymbol()})</span>
               <input type="text" inputMode="decimal" value={total} onChange={(event) => changeTotal(event.target.value)} placeholder="0.00" />
             </label>
             <label className="field">

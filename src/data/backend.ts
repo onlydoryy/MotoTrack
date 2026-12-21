@@ -33,7 +33,9 @@ export interface Backend {
   respondToOffer(offer: VehicleOffer, accept: boolean): Promise<void>;
 
   // Account
-  updateAccount(changes: Partial<Pick<Account, "displayName" | "theme">>): Promise<void>;
+  updateAccount(changes: Partial<Pick<Account, "displayName" | "theme" | "preferences">>): Promise<void>;
+  // The latest saved account, in case another device changed it.
+  refreshAccount?(): Promise<Account>;
   loadAvatar(): Promise<Blob | null>;
   saveAvatar(file: File | null): Promise<void>;
   signOut(): Promise<void>;

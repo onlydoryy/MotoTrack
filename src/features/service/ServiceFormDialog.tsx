@@ -7,7 +7,8 @@ import Modal from "../../components/Modal";
 import Icon from "../../components/Icon";
 import { useUi } from "../../components/ui";
 import { checkFile, compressImage } from "../../lib/images";
-import { formatMileage, todayIso } from "../../lib/format";
+import { currencySymbol, formatMileage, todayIso } from "../../lib/format";
+import { distanceUnit, fromKm, toKm } from "../../lib/units";
 import MaintenancePicker from "./MaintenancePicker";
 
 type Props = { vehicle: Vehicle; garage: Garage; record?: ServiceRecord; onClose: () => void };
@@ -19,7 +20,7 @@ export default function ServiceFormDialog({ vehicle, garage, record, onClose }: 
   const [items, setItems] = useState<string[]>(record && record.kind !== "Repair" ? recordItems(record) : []);
   const [description, setDescription] = useState(record?.kind === "Repair" ? record.description : "");
   const [date, setDate] = useState(record?.date ?? todayIso());
-  const [mileage, setMileage] = useState(String(record?.mileage ?? (vehicle.mileage || "")));
+  const [mileage, setMileage] = useState(String(record ? fromKm(record.mileage) : fromKm(vehicle.mileage) || ""));
   const [cost, setCost] = useState(record?.cost ? String(record.cost) : "");
   const [workshop, setWorkshop] = useState(record?.garage ?? "");
   const [notes, setNotes] = useState(record?.notes ?? "");
@@ -58,7 +59,7 @@ export default function ServiceFormDialog({ vehicle, garage, record, onClose }: 
       setError(kind === "Service" ? "Choose at least one job, or add your own." : "Describe what was repaired.");
       return;
     }
-    const reading = mileage.trim() === "" ? vehicle.mileage : Math.round(Number(mileage));
+    const reading = mileage.trim() === "" ? vehicle.mileage : toKm(Math.round(Number(mileage)), record?.mileage, vehicle.mileage);
     if (!Number.isFinite(reading) || reading < 0) { setError("Enter the mileage as a whole number."); return; }
     const amount = cost.trim() === "" ? 0 : Number(cost.replace(",", "."));
     if (!Number.isFinite(amount) || amount < 0) { setError("Enter the cost as a number, e.g. 149.99."); return; }
@@ -124,13 +125,13 @@ export default function ServiceFormDialog({ vehicle, garage, record, onClose }: 
               <input type="date" value={date} max={todayIso()} onChange={(event) => setDate(event.target.value)} />
             </label>
             <label className="field">
-              <span>Mileage (km)</span>
+              <span>Mileage ({distanceUnit()})</span>
               <input type="number" inputMode="numeric" min={0} value={mileage} onChange={(event) => setMileage(event.target.value)}
-                placeholder={String(vehicle.mileage)} />
+                placeholder={String(fromKm(vehicle.mileage))} />
               <small>Odometer now: {formatMileage(vehicle.mileage)}</small>
             </label>
             <label className="field">
-              <span>Cost (€)</span>
+              <span>Cost ({currencySymbol()})</span>
               <input type="text" inputMode="decimal" value={cost} onChange={(event) => setCost(event.target.value)} placeholder="0.00" />
             </label>
             <label className="field">

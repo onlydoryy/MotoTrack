@@ -18,6 +18,7 @@
     <!-- Apply the remembered theme before the first paint to avoid a flash. -->
     <script>
       try { document.documentElement.dataset.theme = localStorage.getItem("mototrack-theme") === "bright" ? "bright" : "dark"; } catch {}
+      try { Object.assign(document.documentElement.dataset, JSON.parse(localStorage.getItem("mototrack-look") || "{}")); } catch {}
     </script>
   </head>
   <body>

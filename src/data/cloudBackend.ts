@@ -1,6 +1,7 @@
 // The Supabase-backed implementation of Backend, used once someone signs in.
 import { FunctionsHttpError } from "@supabase/supabase-js";
 import type { User } from "@supabase/supabase-js";
+import { changedPreferences, parsePreferences } from "../lib/preferences";
 import { FeatureUnavailableError, saveBlob } from "./backend";
 import type { Backend, LookupResult } from "./backend";
 import {
@@ -36,6 +37,7 @@ export function accountFromUser(user: User): Account {
     email: user.email ?? "",
     displayName: typeof meta.display_name === "string" ? meta.display_name : "",
     theme: meta.theme === "bright" ? "bright" : "dark",
+    preferences: parsePreferences(meta.preferences),
   };
 }
 
@@ -129,11 +131,18 @@ export function createCloudBackend(user: User): Backend {
     },
 
     async updateAccount(changes) {
-      const data: Record<string, string> = {};
+      const data: Record<string, unknown> = {};
       if (changes.displayName !== undefined) data.display_name = changes.displayName;
       if (changes.theme !== undefined) data.theme = changes.theme;
+      if (changes.preferences !== undefined) data.preferences = changedPreferences(changes.preferences);
       const { error } = await db.auth.updateUser({ data });
       if (error) throw error;
+    },
+
+    async refreshAccount() {
+      const { data, error } = await db.auth.getUser();
+      if (error) throw error;
+      return accountFromUser(data.user);
     },
 
     async loadAvatar() {

@@ -12,18 +12,23 @@ import HistoryTab from "../service/HistoryTab";
 import DocumentsTab from "../documents/DocumentsTab";
 import FuelTab from "../fuel/FuelTab";
 import "./vehicle.css";
+import { usePreferences } from "../../lib/preferences";
 
 type Props = { vehicle: Vehicle; tab: VehicleTab; garage: Garage };
 
 // One vehicle: hero header, tab bar and the selected tab.
-export default function VehiclePage({ vehicle, tab, garage }: Props) {
-  const tabs: { id: VehicleTab; label: string; icon: IconName; count?: number }[] = [
+export default function VehiclePage({ vehicle, tab: requestedTab, garage }: Props) {
+  const prefs = usePreferences();
+  const allTabs: { id: VehicleTab; label: string; icon: IconName; count?: number }[] = [
     { id: "overview", label: "Overview", icon: "grid" },
     { id: "history", label: "Service history", icon: "history", count: vehicle.serviceRecords.length },
     { id: "fuel", label: "Fuel", icon: "fuel" },
     { id: "documents", label: "Documents", icon: "file", count: vehicle.documents.length },
     { id: "details", label: "Details", icon: "info" },
   ];
+  // Tabs switched off in Settings disappear; an old link to one opens the overview instead.
+  const tabs = allTabs.filter(({ id }) => (id !== "fuel" || prefs.fuel) && (id !== "documents" || prefs.documents));
+  const tab = tabs.some(({ id }) => id === requestedTab) ? requestedTab : "overview";
 
   // On narrow screens the tab bar scrolls sideways; keep the active tab visible.
   const tabBar = useRef<HTMLElement>(null);

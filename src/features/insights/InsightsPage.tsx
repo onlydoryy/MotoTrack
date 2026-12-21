@@ -3,6 +3,8 @@ import type { Vehicle } from "../../data/types";
 import { vehicleTitle } from "../../data/types";
 import { spending } from "../../data/insights";
 import { formatCurrency, formatMileage, formatNumber } from "../../lib/format";
+import { distanceUnit, perDistance } from "../../lib/units";
+import { usePreferences } from "../../lib/preferences";
 import Icon from "../../components/Icon";
 import EmptyState from "../../components/EmptyState";
 import BarChart from "../../components/charts/BarChart";
@@ -12,9 +14,10 @@ import "./insights.css";
 
 // Garage-wide running costs: totals, monthly spending and a per-vehicle breakdown.
 export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
+  const prefs = usePreferences();
   const [vehicleId, setVehicleId] = useState("all");
   const scope = vehicleId === "all" ? vehicles : vehicles.filter((vehicle) => vehicle.id === vehicleId);
-  const fuel = useGarageFuel(vehicles);
+  const fuel = useGarageFuel(prefs.fuel ? vehicles : []);
   const money = useMemo(() => spending(scope, 12, fuel), [scope, fuel]);
 
   // Per-vehicle totals (servicing, repairs and fuel), largest first, for the breakdown bars.
@@ -67,7 +70,7 @@ export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
           { label: "This year", value: formatCurrency(money.thisYear, true), icon: "calendar" as const },
           { label: "Last 12 months", value: formatCurrency(money.last12Months, true), icon: "clock" as const },
           { label: "All time", value: formatCurrency(money.total, true), icon: "euro" as const },
-          { label: "Cost per km", value: money.costPerKm !== null ? `€${money.costPerKm.toFixed(2)}` : "—", icon: "gauge" as const },
+          { label: `Cost per ${distanceUnit()}`, value: money.costPerKm !== null ? formatCurrency(perDistance(money.costPerKm)) : "—", icon: "gauge" as const },
         ].map((kpi, index) => (
           <div key={kpi.label} className="kpi card" style={{ ["--i" as string]: index }}>
             <span className="kpi-icon"><Icon name={kpi.icon} /></span>
@@ -88,7 +91,7 @@ export default function InsightsPage({ vehicles }: { vehicles: Vehicle[] }) {
           {money.total > 0
             ? <BarChart label="Spending per month" height={220} format={(value) => formatCurrency(value, true)}
                 data={money.months.map((month) => ({ key: month.key, label: month.label, value: month.total }))} />
-            : <p className="muted">Costs you add to services, repairs and fill-ups will appear here.</p>}
+            : <p className="muted">Costs you add to {prefs.fuel ? "services, repairs and fill-ups" : "services and repairs"} will appear here.</p>}
         </section>
 
         <section className="card card-pad">

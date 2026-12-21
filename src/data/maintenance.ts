@@ -101,7 +101,7 @@ export function maintenanceSchedule(vehicle: Vehicle): ScheduleItem[] {
     const progress = Math.max(0, Math.min(1, Math.max(timeShare, kmShare)));
 
     const overdue = (daysLeft !== null && daysLeft < 0) || (kmLeft !== null && kmLeft < 0);
-    const soon = (daysLeft !== null && daysLeft <= dueSoonDays)
+    const soon = (daysLeft !== null && daysLeft <= dueSoonDays())
       || (kmLeft !== null && interval.km !== undefined && kmLeft <= interval.km * 0.1);
     items.push({
       item, lastDate: last.date, lastMileage: last.mileage, dueDate, dueMileage, daysLeft, kmLeft, progress,

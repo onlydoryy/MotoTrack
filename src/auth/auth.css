@@ -16,7 +16,7 @@
   overflow: hidden;
   padding: clamp(32px, 5vw, 64px);
   background:
-    radial-gradient(700px 400px at 0% 0%, rgb(198 227 92 / 18%), transparent 60%),
+    radial-gradient(700px 400px at 0% 0%, color-mix(in srgb, var(--brand) 18%, transparent), transparent 60%),
     radial-gradient(600px 500px at 100% 100%, rgb(116 184 245 / 14%), transparent 60%),
     #0b1015;
   color: #eaf0f5;

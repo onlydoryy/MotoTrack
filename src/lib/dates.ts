@@ -1,4 +1,5 @@
 // Date helpers for expiry tracking (motor tax, NCT, insurance and so on).
+import { getPreferences } from "./preferences";
 
 export type Tone = "good" | "warning" | "bad" | "neutral";
 
@@ -10,7 +11,7 @@ export type ExpiryStatus = {
 };
 
 // How many days before expiry something counts as "due soon".
-export const dueSoonDays = 30;
+export const dueSoonDays = () => getPreferences().reminderDays;
 
 const dayMs = 86_400_000;
 
@@ -29,7 +30,7 @@ export function expiryStatus(isoDate: string): ExpiryStatus {
   const daysLeft = daysUntil(isoDate);
   if (daysLeft === null) return { tone: "neutral", label: "Not recorded", daysLeft };
   if (daysLeft < 0) return { tone: "bad", label: "Expired", daysLeft };
-  if (daysLeft <= dueSoonDays) return { tone: "warning", label: "Due soon", daysLeft };
+  if (daysLeft <= dueSoonDays()) return { tone: "warning", label: "Due soon", daysLeft };
   return { tone: "good", label: "Valid", daysLeft };
 }
 

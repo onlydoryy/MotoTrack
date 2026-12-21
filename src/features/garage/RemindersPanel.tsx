@@ -1,9 +1,10 @@
 import { useState } from "react";
 import type { Reminder } from "../../data/insights";
-import { renewalEvents } from "../../data/insights";
+import { wantedRenewalEvents } from "../../data/insights";
 import type { PersonalDocument, Vehicle } from "../../data/types";
 import { saveBlob } from "../../data/backend";
 import { calendarBlob } from "../../lib/calendar";
+import { usePreferences } from "../../lib/preferences";
 import { useUi } from "../../components/ui";
 import { vehicleTitle } from "../../data/types";
 import { daysUntil, relativeDays } from "../../lib/dates";
@@ -19,10 +20,11 @@ type Props = { items: Reminder[]; vehicles: Vehicle[]; documents: PersonalDocume
 // "Needs attention": expired or upcoming renewals and maintenance across the garage.
 export default function RemindersPanel({ items, vehicles, documents }: Props) {
   const ui = useUi();
+  const { reminderDays } = usePreferences();
   const [expanded, setExpanded] = useState(false);
-  const events = renewalEvents(vehicles, documents);
+  const events = wantedRenewalEvents(vehicles, documents);
 
-  // One .ics file with every upcoming renewal, each with a reminder a week before.
+  // One .ics file with every upcoming renewal, each with an alert as early as Settings says.
   function exportCalendar() {
     saveBlob(calendarBlob(events), "mototrack-renewals.ics");
     ui.toast(`${events.length} renewal date${events.length === 1 ? "" : "s"} exported. Open the file to add them to your calendar.`);
@@ -39,7 +41,7 @@ export default function RemindersPanel({ items, vehicles, documents }: Props) {
         <span className="reminders-clear-icon"><Icon name="shieldCheck" size={22} /></span>
         <div className="reminders-clear-text">
           <strong>All up to date</strong>
-          <p className="muted">No renewals or maintenance due in the next 30 days.</p>
+          <p className="muted">Nothing due in the next {reminderDays} days.</p>
         </div>
         {calendarButton}
       </section>

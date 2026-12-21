@@ -4,9 +4,11 @@ import { useGarage } from "../data/useGarage";
 import { useVehicleOffers } from "../data/useVehicleOffers";
 import { useUi } from "../components/ui";
 import Icon from "../components/Icon";
+import type { IconName } from "../components/Icon";
 import AppHeader from "./AppHeader";
 import CommandPalette from "./CommandPalette";
 import { navigate, pageKey, useRoute } from "./router";
+import { getPreferences, usePreferences } from "../lib/preferences";
 import { useAccount } from "../features/account/useAccount";
 import GaragePage from "../features/garage/GaragePage";
 import AddVehicleDialog from "../features/garage/AddVehicleDialog";
@@ -19,7 +21,17 @@ const InsightsPage = lazy(() => import("../features/insights/InsightsPage"));
 const SharingPage = lazy(() => import("../features/sharing/SharingPage"));
 const PersonalDocumentsPage = lazy(() => import("../features/account/PersonalDocumentsPage"));
 const ProfilePage = lazy(() => import("../features/account/ProfilePage"));
-const SettingsPage = lazy(() => import("../features/account/SettingsPage"));
+const SettingsPage = lazy(() => import("../features/settings/SettingsPage"));
+
+// Shown when a link leads to a section that is switched off in Settings.
+function TurnedOff({ icon, name }: { icon: IconName; name: string }) {
+  return (
+    <div className="page">
+      <EmptyState icon={icon} title={`The ${name} page is turned off`} text="Your records are safe. Turn it back on in Settings to see them."
+        action={<a className="btn btn-primary" href="#/settings">Open settings</a>} />
+    </div>
+  );
+}
 
 // The signed-in (or demo) app: header, current page and app-wide dialogs.
 export default function App() {
@@ -29,6 +41,7 @@ export default function App() {
   const garage = useGarage(backend);
   const offers = useVehicleOffers(backend);
   const account = useAccount(backend);
+  const prefs = usePreferences();
   const [adding, setAdding] = useState(false);
   const [searching, setSearching] = useState(false);
   const openAdd = useCallback(() => setAdding(true), []);
@@ -59,7 +72,7 @@ export default function App() {
         if (!document.querySelector("dialog[open]")) setSearching(true);
         return;
       }
-      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.metaKey || event.ctrlKey || event.altKey || !getPreferences().shortcuts) return;
       if (target.closest("input, textarea, select, [contenteditable], dialog")) return;
       if (event.key === "/") {
         event.preventDefault();
@@ -92,10 +105,14 @@ export default function App() {
               action={<a className="btn btn-primary" href="#/">Back to my garage</a>} />;
       }
       case "insights":
+        if (!prefs.insights) return <TurnedOff icon="chart" name="Insights" />;
         return garage.ready ? <InsightsPage vehicles={garage.vehicles} /> : <GarageSkeleton />;
       case "sharing":
+        // Invitations can always be answered, even with sharing switched off.
+        if (!prefs.sharing && !offers.offers.length) return <TurnedOff icon="share" name="Sharing" />;
         return <SharingPage garage={garage} offers={offers} />;
       case "documents":
+        if (!prefs.personalDocuments) return <TurnedOff icon="file" name="My documents" />;
         return <PersonalDocumentsPage />;
       case "profile":
         return <ProfilePage account={account} vehicleCount={garage.vehicles.length} />;

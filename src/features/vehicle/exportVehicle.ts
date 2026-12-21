@@ -3,6 +3,8 @@ import { saveBlob } from "../../data/backend";
 import type { Vehicle } from "../../data/types";
 import { vehicleTitle } from "../../data/types";
 import { spending, testName } from "../../data/insights";
+import { getPreferences } from "../../lib/preferences";
+import { distanceUnit, fromKm } from "../../lib/units";
 import { formatCurrency, formatDate, formatMileage } from "../../lib/format";
 
 function fileBase(vehicle: Vehicle) {
@@ -18,9 +20,9 @@ function csvCell(value: string | number) {
 
 export function downloadHistoryCsv(vehicle: Vehicle) {
   const rows = [
-    ["Date", "Type", "Work", "Mileage (km)", "Cost (EUR)", "Garage", "Notes"],
+    ["Date", "Type", "Work", `Mileage (${distanceUnit()})`, `Cost (${getPreferences().currency})`, "Garage", "Notes"],
     ...[...vehicle.serviceRecords].sort((a, b) => a.date.localeCompare(b.date)).map((record) => [
-      record.date, record.kind ?? "Service", record.description, record.mileage, record.cost.toFixed(2),
+      record.date, record.kind ?? "Service", record.description, fromKm(record.mileage), record.cost.toFixed(2),
       record.garage ?? "", record.notes ?? "",
     ]),
   ];

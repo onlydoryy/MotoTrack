@@ -4,7 +4,8 @@ import type { FuelEntry, Vehicle } from "../../data/types";
 import type { Garage } from "../../data/useGarage";
 import { errorMessage } from "../../data/backend";
 import { fuelStats } from "../../data/fuel";
-import { formatCurrency, formatDate, formatMileage, formatNumber } from "../../lib/format";
+import { currencySymbol, formatCurrency, formatDate, formatMileage, formatNumber } from "../../lib/format";
+import { distanceUnit, economyUnit, lowerIsBetter, perDistance, toEconomy } from "../../lib/units";
 import Icon from "../../components/Icon";
 import EmptyState from "../../components/EmptyState";
 import LineChart from "../../components/charts/LineChart";
@@ -13,10 +14,11 @@ import { useFuelLog } from "./useFuelLog";
 import FuelFormDialog from "./FuelFormDialog";
 import "./fuel.css";
 
-const per100 = (value: number | null) => value === null ? "—" : `${value.toFixed(1)} L`;
-const pricePerLitre = (value: number | null) => value === null ? "—" : `€${value.toFixed(3)}`;
+// L/100 km → the unit chosen in Settings, as a number with one decimal.
+const economyText = (per100: number | null) => per100 === null ? "—" : toEconomy(per100).toFixed(1);
+const pricePerLitre = (value: number | null) => value === null ? "—" : `${currencySymbol()}${value.toFixed(3)}`;
 
-// Fill-ups, fuel economy (L/100 km) and fuel spending for one vehicle.
+// Fill-ups, fuel economy and fuel spending for one vehicle.
 export default function FuelTab({ vehicle, garage }: { vehicle: Vehicle; garage: Garage }) {
   const ui = useUi();
   const log = useFuelLog(vehicle.id);
@@ -73,18 +75,18 @@ export default function FuelTab({ vehicle, garage }: { vehicle: Vehicle; garage:
           <section className="fuel-kpis">
             <div className="card fuel-kpi is-primary">
               <small>Average economy</small>
-              <strong>{per100(stats.averagePer100)}<span>/100 km</span></strong>
-              {stats.averagePer100 !== null && <small className="muted">≈ {formatNumber(Math.round(282.48 / stats.averagePer100))} mpg</small>}
+              <strong>{economyText(stats.averagePer100)}<span> {economyUnit()}</span></strong>
+              {stats.averagePer100 !== null && <small className="muted">≈ {lowerIsBetter() ? `${formatNumber(Math.round(282.481 / stats.averagePer100))} mpg` : `${stats.averagePer100.toFixed(1)} L/100 km`}</small>}
             </div>
             <div className="card fuel-kpi">
               <small>Last full tank</small>
-              <strong>{per100(stats.latestPer100)}<span>/100 km</span></strong>
+              <strong>{economyText(stats.latestPer100)}<span> {economyUnit()}</span></strong>
               {stats.latestPer100 !== null && stats.averagePer100 !== null && <Comparison latest={stats.latestPer100} average={stats.averagePer100} />}
             </div>
             <div className="card fuel-kpi">
               <small>Average price</small>
               <strong>{pricePerLitre(stats.averagePrice)}<span>/L</span></strong>
-              {stats.costPer100 !== null && <small className="muted">{formatCurrency(stats.costPer100)} per 100 km</small>}
+              {stats.costPer100 !== null && <small className="muted">{formatCurrency(perDistance(stats.costPer100))} per 100 {distanceUnit()}</small>}
             </div>
             <div className="card fuel-kpi">
               <small>Fuel, last 12 months</small>
@@ -97,11 +99,11 @@ export default function FuelTab({ vehicle, garage }: { vehicle: Vehicle; garage:
             <section className="card fuel-chart">
               <header className="section-header">
                 <h2>Economy per tank</h2>
-                <span className="muted">L/100 km · lower is better</span>
+                <span className="muted">{economyUnit()} · {lowerIsBetter() ? "lower" : "higher"} is better</span>
               </header>
-              <LineChart label="Fuel economy per full tank in litres per 100 km"
-                points={stats.economy.map((point) => ({ x: new Date(point.date).getTime(), y: point.per100, label: formatDate(point.date) }))}
-                format={(value) => `${value.toFixed(1)} L/100 km`} />
+              <LineChart label={`Fuel economy per full tank in ${economyUnit()}`}
+                points={stats.economy.map((point) => ({ x: new Date(point.date).getTime(), y: toEconomy(point.per100), label: formatDate(point.date) }))}
+                format={(value) => `${value.toFixed(1)} ${economyUnit()}`} />
             </section>
           )}
 
@@ -126,7 +128,7 @@ export default function FuelTab({ vehicle, garage }: { vehicle: Vehicle; garage:
                         {formatDate(entry.date)} · {formatMileage(entry.mileage)}{entry.station ? ` · ${entry.station}` : ""}
                       </small>
                     </span>
-                    {economy !== undefined && <span className="fuel-row-economy">{economy.toFixed(1)} <small>L/100</small></span>}
+                    {economy !== undefined && <span className="fuel-row-economy">{economyText(economy)} <small>{economyUnit()}</small></span>}
                     <span className="fuel-row-actions">
                       <button type="button" className="btn btn-ghost btn-icon btn-sm" aria-label="Edit fill-up" onClick={() => setEditing(entry)}>
                         <Icon name="pencil" size={15} />
@@ -152,11 +154,12 @@ export default function FuelTab({ vehicle, garage }: { vehicle: Vehicle; garage:
 
 // How the last tank compares with the average, ignoring differences too small to show.
 function Comparison({ latest, average }: { latest: number; average: number }) {
-  const difference = latest - average;
-  if (Math.abs(difference) < 0.1) return <small className="muted">About average</small>;
+  const difference = toEconomy(latest) - toEconomy(average);
+  const better = latest < average;
+  if (Math.abs(latest - average) < 0.1) return <small className="muted">About average</small>;
   return (
-    <small className={difference < 0 ? "tone-text-good" : "tone-text-warning"}>
-      {Math.abs(difference).toFixed(1)} L {difference < 0 ? "better" : "worse"} than average
+    <small className={better ? "tone-text-good" : "tone-text-warning"}>
+      {Math.abs(difference).toFixed(1)} {economyUnit()} {better ? "better" : "worse"} than average
     </small>
   );
 }

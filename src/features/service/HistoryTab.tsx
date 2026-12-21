@@ -4,6 +4,7 @@ import type { ServiceRecord, Vehicle } from "../../data/types";
 import type { Garage } from "../../data/useGarage";
 import { spending } from "../../data/insights";
 import { formatCurrency, plural } from "../../lib/format";
+import { usePreferences } from "../../lib/preferences";
 import Icon from "../../components/Icon";
 import EmptyState from "../../components/EmptyState";
 import { useUi } from "../../components/ui";
@@ -17,6 +18,7 @@ type Filter = "all" | "Service" | "Repair";
 // The full service and repair log, newest first, grouped by year.
 export default function HistoryTab({ vehicle, garage }: { vehicle: Vehicle; garage: Garage }) {
   const ui = useUi();
+  const { spending: showSpending } = usePreferences();
   // `null` = closed, "new" = adding, a record = editing it.
   const [editing, setEditing] = useState<ServiceRecord | "new" | null>(null);
   const [filter, setFilter] = useState<Filter>("all");
@@ -63,7 +65,7 @@ export default function HistoryTab({ vehicle, garage }: { vehicle: Vehicle; gara
         <div><small className="muted">Records</small><strong>{money.recordCount}</strong></div>
         <div><small className="muted">Services</small><strong>{money.services}</strong></div>
         <div><small className="muted">Repairs</small><strong>{money.repairs}</strong></div>
-        <div><small className="muted">Total spent</small><strong>{formatCurrency(money.total, true)}</strong></div>
+        {showSpending && <div><small className="muted">Total spent</small><strong>{formatCurrency(money.total, true)}</strong></div>}
         <button type="button" className="btn btn-primary" onClick={() => setEditing("new")}>
           <Icon name="plus" /> Log service or repair
         </button>

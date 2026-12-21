@@ -138,6 +138,15 @@
 .mileage .icon { color: var(--muted); }
 .vehicle-card-status { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* Compact layout: a small photo beside the details. */
+.vehicle-grid.is-compact { grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr)); gap: 12px; }
+.is-compact .vehicle-card:not(.add-card) { flex-direction: row; }
+.is-compact .vehicle-card-media { flex: none; width: 116px; aspect-ratio: auto; }
+.is-compact .vehicle-card-media .type-tag, .is-compact .vehicle-card-media .shared-tag { display: none; }
+.is-compact .vehicle-card-body { flex: 1; align-content: center; gap: 8px; min-width: 0; padding: 12px 14px; }
+.is-compact .vehicle-card-meta { flex-wrap: wrap; gap: 6px 10px; }
+.is-compact .add-card { min-height: 104px; }
+
 /* "Add a vehicle" tile at the end of the grid. */
 .add-card {
   display: grid;
