@@ -381,3 +381,6 @@ kbd {
 .favorite-button.is-on { color: #ffd23f; }
 .favorite-button.is-on .icon { animation: star-pop var(--slow) var(--ease-spring); }
 @keyframes star-pop { 40% { transform: scale(1.35) rotate(-12deg); } }
+
+/* The dialog itself takes focus when nothing inside asks for it; no ring is needed there. */
+.modal:focus-visible { outline: none; }

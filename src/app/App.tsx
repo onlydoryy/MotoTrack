@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useBackend } from "../data/backend";
 import { useGarage } from "../data/useGarage";
 import { useVehicleOffers } from "../data/useVehicleOffers";
@@ -10,13 +10,15 @@ import { useAccount } from "../features/account/useAccount";
 import GaragePage from "../features/garage/GaragePage";
 import AddVehicleDialog from "../features/garage/AddVehicleDialog";
 import VehiclePage from "../features/vehicle/VehiclePage";
-import InsightsPage from "../features/insights/InsightsPage";
-import SharingPage from "../features/sharing/SharingPage";
-import PersonalDocumentsPage from "../features/account/PersonalDocumentsPage";
-import ProfilePage from "../features/account/ProfilePage";
-import SettingsPage from "../features/account/SettingsPage";
 import EmptyState from "../components/EmptyState";
 import { GarageSkeleton } from "../features/garage/GarageSkeleton";
+
+// Less-visited pages load on demand so the garage appears as quickly as possible.
+const InsightsPage = lazy(() => import("../features/insights/InsightsPage"));
+const SharingPage = lazy(() => import("../features/sharing/SharingPage"));
+const PersonalDocumentsPage = lazy(() => import("../features/account/PersonalDocumentsPage"));
+const ProfilePage = lazy(() => import("../features/account/ProfilePage"));
+const SettingsPage = lazy(() => import("../features/account/SettingsPage"));
 
 // The signed-in (or demo) app: header, current page and app-wide dialogs.
 export default function App() {
@@ -95,7 +97,7 @@ export default function App() {
       {backend.kind === "demo" && (
         <div className="demo-banner">
           <Icon name="sparkles" size={16} />
-          <span>You're exploring the demo garage. Changes stay in this browser.</span>
+          <span>Demo garage<span className="hide-mobile"> · changes stay in this browser</span></span>
           <button type="button" className="link-button" onClick={() => void backend.signOut()}>Exit demo</button>
         </div>
       )}
@@ -114,7 +116,7 @@ export default function App() {
       )}
 
       <main className="app-main" key={key}>
-        {renderPage()}
+        <Suspense fallback={<div className="page-loading"><span className="spinner" /></div>}>{renderPage()}</Suspense>
       </main>
 
       {adding && (

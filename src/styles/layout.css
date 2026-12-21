@@ -267,8 +267,12 @@
   .account-name, .header-add span { display: none; }
   .header-add { width: 40px; padding: 0; }
   .account-trigger { padding-right: 8px; }
+  .hide-mobile { display: none; }
 }
 
 @media (max-width: 420px) {
   .main-nav a span { display: none; }
 }
+
+/* Shown briefly while a lazily-loaded page downloads. */
+.page-loading { display: grid; place-items: center; min-height: 40vh; color: var(--muted); }

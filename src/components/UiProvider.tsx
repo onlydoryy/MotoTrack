@@ -63,7 +63,7 @@ export default function UiProvider({ children }: { children: ReactNode }) {
             </button>
             <button
               type="button"
-              autoFocus
+              data-autofocus
               className={`btn ${confirmState.danger ? "btn-danger" : "btn-primary"}`}
               onClick={() => { confirmState.resolve(true); setConfirmState(null); }}
             >
@@ -97,7 +97,7 @@ function PromptDialog({ state, onDone }: { state: PendingPrompt; onDone: (value:
         <label className="field">
           <span>{state.label}</span>
           <input
-            autoFocus
+            data-autofocus
             value={value}
             maxLength={state.maxLength}
             placeholder={state.placeholder}

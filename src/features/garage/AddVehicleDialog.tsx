@@ -81,7 +81,7 @@ export default function AddVehicleDialog({ garage, onClose, onAdded }: Props) {
             <label className="field">
               <span>Irish registration</span>
               <input className="lookup-input" value={plate} onChange={(event) => { setPlate(event.target.value.toUpperCase()); setLookupError(""); }}
-                placeholder="e.g. 08-C-12345" autoComplete="off" autoFocus spellCheck={false} />
+                placeholder="e.g. 08-C-12345" autoComplete="off" data-autofocus spellCheck={false} />
             </label>
             {lookupError && <p className="notice tone-warning" role="alert"><Icon name="info" />{lookupError}</p>}
             <div className="form-actions">

@@ -155,7 +155,7 @@ export default function PersonalDocumentsPage() {
                 <label className="field wide">
                   <span>Title</span>
                   <input value={draft.title} onChange={(event) => setDraft({ ...draft, title: event.target.value })} required maxLength={120}
-                    placeholder="e.g. Car insurance – AXA" autoFocus />
+                    placeholder="e.g. Car insurance – AXA" data-autofocus />
                 </label>
                 <label className="field">
                   <span>Expiry date</span>

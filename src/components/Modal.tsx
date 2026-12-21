@@ -30,6 +30,9 @@ export default function Modal({ title, eyebrow, description, onClose, children, 
     const previouslyFocused = document.activeElement as HTMLElement | null;
     element.showModal();
     document.body.classList.add("has-modal");
+    // showModal() focuses the first button (often Close). Focus the element marked
+    // data-autofocus instead, or the dialog itself so Enter can't close it by accident.
+    (element.querySelector<HTMLElement>("[data-autofocus]") ?? element).focus();
     return () => {
       element.close();
       if (!document.querySelector("dialog[open]")) document.body.classList.remove("has-modal");
@@ -41,6 +44,7 @@ export default function Modal({ title, eyebrow, description, onClose, children, 
     <dialog
       ref={dialog}
       className={`modal modal-${size}`}
+      tabIndex={-1}
       aria-labelledby="modal-title"
       onCancel={(event) => {
         event.preventDefault();

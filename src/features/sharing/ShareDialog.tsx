@@ -50,7 +50,7 @@ export default function ShareDialog({ vehicle, mode, onClose }: Props) {
         <div className="share-done animate-in">
           <span className="share-done-icon"><Icon name="check" size={26} /></span>
           <p>{done}</p>
-          <div className="form-actions"><button type="button" className="btn btn-primary" onClick={onClose} autoFocus>Done</button></div>
+          <div className="form-actions"><button type="button" className="btn btn-primary" onClick={onClose} data-autofocus>Done</button></div>
         </div>
       ) : (
         <form onSubmit={submit}>
@@ -58,7 +58,7 @@ export default function ShareDialog({ vehicle, mode, onClose }: Props) {
             <label className="field">
               <span>Their MotoTrack email</span>
               <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} required maxLength={254}
-                autoComplete="off" placeholder="name@example.com" autoFocus />
+                autoComplete="off" placeholder="name@example.com" data-autofocus />
             </label>
             {!access && (
               <div className="check-list">

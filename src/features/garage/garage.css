@@ -217,6 +217,6 @@
   .garage-stats { width: 100%; }
   .garage-stats > div { flex: 1; min-width: 0; padding: 10px 12px; }
   .garage-stats dd { font-size: 1.25rem; }
-  .sort-select { flex: 1; }
+  .sort-select { flex: 1 1 100%; }
   .sort-select select { width: 100%; }
 }

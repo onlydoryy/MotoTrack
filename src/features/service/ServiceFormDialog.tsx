@@ -113,7 +113,7 @@ export default function ServiceFormDialog({ vehicle, garage, record, onClose }: 
               <label className="field">
                 <span>What was repaired?</span>
                 <input value={description} onChange={(event) => { setDescription(event.target.value); setError(""); }}
-                  placeholder="e.g. Replaced alternator" maxLength={200} autoFocus />
+                  placeholder="e.g. Replaced alternator" maxLength={200} data-autofocus />
               </label>
             )}
           </div>

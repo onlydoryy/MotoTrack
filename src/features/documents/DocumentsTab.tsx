@@ -6,7 +6,6 @@ import { errorMessage, useBackend } from "../../data/backend";
 import { checkFile } from "../../lib/images";
 import { formatDate, plural, todayIso } from "../../lib/format";
 import Icon from "../../components/Icon";
-import EmptyState from "../../components/EmptyState";
 import { useUi } from "../../components/ui";
 import "./documents.css";
 
@@ -187,7 +186,9 @@ export default function DocumentsTab({ vehicle, garage }: { vehicle: Vehicle; ga
           <label className="drop-zone file-button">
             <Icon name="upload" size={28} />
             <strong>Drop files here or click to upload</strong>
-            <small className="muted">PDF, JPG, PNG or WebP · up to 10 MB each</small>
+            <small className="muted">
+              {vehicle.documents.length ? "" : "The logbook, NCT certificates, insurance, invoices… "}PDF, JPG, PNG or WebP · up to 10 MB each
+            </small>
             <input type="file" multiple accept={allowedTypes.join(",")} onChange={onPick} disabled={garage.busy} />
           </label>
         )}
@@ -197,12 +198,6 @@ export default function DocumentsTab({ vehicle, garage }: { vehicle: Vehicle; ga
         <div className="drop-overlay" aria-hidden="true">
           <Icon name="upload" size={32} />
           <strong>Drop to upload to {currentFolder?.name ?? "Unfiled"}</strong>
-        </div>
-      )}
-      {!vehicle.documents.length && !folders.length && (
-        <div className="documents-hint">
-          <EmptyState compact icon="folder" title="Keep paperwork together"
-            text="Store the logbook, NCT certificates, insurance and invoices here. Create folders to keep them tidy." />
         </div>
       )}
     </div>
