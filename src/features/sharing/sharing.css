@@ -1,0 +1,29 @@
+/* Sharing page: incoming offers, per-vehicle share controls and an explainer. */
+
+.sharing-page .notice { margin-bottom: 20px; }
+.sharing-section { margin-bottom: 32px; }
+.sharing-section > h2 { margin-bottom: 12px; font-size: 1.05rem; }
+
+.offer-list { display: grid; gap: 10px; }
+.offer { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.offer-icon { display: grid; place-items: center; width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--brand-soft); color: var(--link); }
+.offer-icon.copy { background: var(--info-soft); color: var(--info); }
+.offer-body { display: grid; flex: 1 1 260px; gap: 4px; min-width: 0; }
+.offer-body p { font-size: 0.88rem; }
+.offer-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.offer-actions { display: flex; gap: 8px; }
+
+.share-list { display: grid; gap: 8px; }
+.share-row { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; padding: 12px 14px; }
+.share-type { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--surface-3); color: var(--tag-colour); }
+.share-info { display: grid; flex: 1 1 200px; min-width: 0; }
+.share-info small { display: flex; align-items: center; gap: 5px; }
+.share-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.sharing-explainer { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.sharing-explainer .card { display: grid; gap: 6px; }
+.sharing-explainer .icon { color: var(--link); margin-bottom: 4px; }
+
+.share-done { display: grid; justify-items: center; gap: 14px; text-align: center; }
+.share-done-icon { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--good-soft); color: var(--good); animation: pop-in var(--slow) var(--ease-spring); }
+.share-done .form-actions { width: 100%; }
