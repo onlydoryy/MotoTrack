@@ -6,16 +6,22 @@ Built with React, TypeScript and Vite, with Supabase for accounts, the database,
 
 ## Features
 
-- **Accounts.** Email and password sign-up and sign-in, a profile with a photo, and Dark and Bright appearance settings.
-- **My Garage.** Add, edit and remove vehicles, each with a photo and its key details.
-- **Service history.** Record services and repairs with the odometer reading, and attach receipt images.
-- **Documents.** Organise each vehicle's documents in your own folders. Documents added with a file are uploaded to private storage and can be downloaded again.
-- **Personal documents.** A separate area for documents that belong to you rather than to a vehicle.
-- **Motor tax and NCT.** Status tiles with expiry dates you set yourself, plus links to the official checking sites. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md).
+- **Garage dashboard.** Every vehicle at a glance, with search (including service history), type filters, sorting, favourites, and a **Needs attention** panel for expired or upcoming renewals, due maintenance and expiring personal documents.
+- **Vehicle overview.** Motor tax and NCT/CVRT cards with links to the official sites, a maintenance schedule estimated from typical intervals, spending and mileage charts, and recent activity.
+- **Service history.** Log services and repairs with the jobs done, odometer reading, cost, garage, notes and receipt photos. Edit or delete records, filter and search them, and log past work at an older mileage.
+- **Documents.** Organise each vehicle's paperwork into folders, with drag-and-drop upload (PDF, JPG, PNG or WebP up to 10 MB).
+- **Insights.** Monthly spending, servicing vs repairs, cost per kilometre and cost per vehicle across the whole garage.
+- **Calendar reminders.** Export every upcoming renewal as an `.ics` file (with an alert a week before), or add a single motor tax or NCT date from its card.
+- **Exports.** Download a vehicle's history as CSV, or print a tidy history report for a buyer.
+- **Personal documents.** Licence, insurance and breakdown cover, with expiry dates that feed the reminders.
 - **Shared vehicles.** Give another account access to the same vehicle, for example a couple sharing a car. Both can view and edit everything. See [Sharing access to a vehicle](#sharing-access-to-a-vehicle).
 - **Send a copy to a buyer.** Send an independent copy of a vehicle's record to another MotoTrack account. See [Sending a copy](#sending-a-copy).
+- **Accounts.** Email sign-up, password reset, a profile with a photo, and dark or light appearance.
+- **Demo garage.** Try MotoTrack without an account: the demo runs entirely in the browser (IndexedDB) with sample vehicles.
 - **Import from older versions.** Vehicles saved in the browser by earlier versions of MotoTrack can be imported into your account.
 - **Irish registration lookup (experimental).** Fill in vehicle details from an Irish number plate. This has not been tested with live provider credentials. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md).
+
+Keyboard: press <kbd>N</kbd> anywhere to add a vehicle, and <kbd>Esc</kbd> to close a dialog or menu.
 
 ## Getting started
 
@@ -98,8 +104,8 @@ supabase functions deploy vehicle-lookup
 
 Use this when several people look after the same vehicle, for example a couple sharing a car. Everyone with access works on one record and has equal rights.
 
-1. In **Manage Garage**, open the vehicle, choose **Share access** and enter the other person's MotoTrack email address. They need a verified MotoTrack account, and so do you.
-2. They see the vehicle under **Add vehicle?** in their **Manage Garage**, and choose **Join vehicle** or **Decline**.
+1. Open **Sharing & invites** from the account menu (or **More → Share vehicle** on a vehicle), choose **Share access** and enter the other person's MotoTrack email address. They need a verified MotoTrack account, and so do you.
+2. They see the invitation in their **Sharing & invites** page (the account menu shows a badge), and choose **Join** or **Decline**.
 3. Once they join, you both see and edit the same details, service history, receipts, documents and folders. Either of you can invite more people or send a copy to a buyer. Favourites stay personal.
 4. **Remove from my garage** takes the vehicle out of your garage only; the others keep it. The vehicle and its records are deleted only when the last person removes it. Deleting your MotoTrack account works the same way.
 
@@ -111,28 +117,48 @@ MotoTrack does not verify legal ownership; sharing access only controls who can 
 
 MotoTrack does not verify or transfer legal ownership. Sending a copy gives the recipient an independent copy of a vehicle's record, which they can use as the starting point for their own records. Later changes on either side are not shared.
 
-1. In **Manage Garage**, open the vehicle, choose **Send a copy** and enter the buyer's MotoTrack email address. The buyer needs a verified MotoTrack account.
+1. In **Sharing & invites**, choose **Send a copy** next to the vehicle and enter the buyer's MotoTrack email address. The buyer needs a verified MotoTrack account.
 2. Choose whether to include service receipts and documents. The vehicle details, photo and service history are always included.
-3. The buyer sees the vehicle under **Add vehicle?** in their **Manage Garage**, with who sent it. It reaches their garage only when they choose **Add vehicle**.
+3. The buyer sees the vehicle in their **Sharing & invites** page, with who sent it. It reaches their garage only when they choose **Add vehicle**.
 4. Your own vehicle and its records stay in your garage unchanged. Sending the same vehicle to the same person again does not create a second copy.
 
 ## Project layout
 
+The app is organised by feature. Each folder holds its screens, their hooks and their stylesheet.
+
 ```
 src/
-  App.tsx               Main app: garage, vehicle pages, service history, documents
-  AuthGate.tsx          Sign-in, sign-up and the setup screen
-  AccountProfile.tsx    Profile and appearance settings
-  ManageGarage.tsx      Vehicle list, sharing access, sending copies and incoming offers
-  PersonalDocuments.tsx Personal documents
-  lib/
-    supabase.ts         Supabase client
-    cloudGarage.ts      Loading, saving and importing the garage
-    useCloudGarage.ts   Garage state and the browser-records import
-    useVehicleOffers.ts Incoming copies and shared-vehicle invitations
-    legacyGarage.ts     Reading records saved by older versions
+  main.tsx                 Entry point: global styles and providers
+  app/                     App shell
+    AuthGate.tsx           Chooses sign-in, demo mode or the signed-in app
+    App.tsx                Routes, header, global dialogs and notices
+    AppHeader.tsx          Navigation and the account menu
+    router.ts              Tiny hash router (#/vehicle/:id/:tab, #/insights, …)
+    theme.ts               Dark / light theme
+  auth/                    Sign-in, sign-up, password reset
+  data/                    Everything about loading and saving data
+    types.ts               Shared types (Vehicle, ServiceRecord, …)
+    backend.ts             The Backend interface the UI talks to
+    cloudBackend.ts        Supabase implementation
+    demoBackend.ts         In-browser (IndexedDB) implementation for the demo
+    cloudGarage.ts         Supabase garage loading, saving and file uploads
+    useGarage.ts           Garage state, saving and background refresh
+    useVehicleOffers.ts    Incoming copies and shared-vehicle invitations
+    insights.ts            Reminders, spending and mileage calculations
+    maintenance.ts         Maintenance presets and the service schedule
+  features/
+    garage/                Dashboard, vehicle cards, reminders, add-vehicle flow
+    vehicle/               Vehicle page: hero, overview, details, photo crop, exports
+    service/               Service history and the log-service dialog
+    documents/             Vehicle documents and folders
+    insights/              Garage-wide spending insights
+    sharing/               Sharing access and sending copies
+    account/               Profile, settings and personal documents
+  components/              Reusable UI: Modal, toasts, icons, charts, plate, photo…
+  lib/                     Framework-free helpers: formatting, dates, images, calendar
+  styles/                  Design tokens, base elements, layout and shared components
 supabase/
-  migrations/           Database schema, policies and functions
-  functions/            Edge Functions (share-vehicle, vehicle-lookup)
-docs/                   Feature notes
+  migrations/              Database schema, policies and functions
+  functions/               Edge Functions (share-vehicle, vehicle-lookup)
+docs/                      Feature notes
 ```
