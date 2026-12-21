@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import type { Vehicle } from "../../data/types";
 import type { Garage } from "../../data/useGarage";
 import { routeHref } from "../../app/router";
@@ -24,12 +25,27 @@ export default function VehiclePage({ vehicle, tab, garage }: Props) {
     { id: "details", label: "Details", icon: "info" },
   ];
 
+  // On narrow screens the tab bar scrolls sideways; keep the active tab visible.
+  const tabBar = useRef<HTMLElement>(null);
+  const firstPosition = useRef(true);
+  useEffect(() => {
+    const bar = tabBar.current;
+    const current = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!bar || !current) return;
+    const left = current.offsetLeft - bar.offsetLeft;
+    if (left < bar.scrollLeft || left + current.offsetWidth > bar.scrollLeft + bar.clientWidth) {
+      // Jump straight there on arrival; glide when switching tabs.
+      bar.scrollTo({ left: left - 16, behavior: firstPosition.current ? "instant" : "smooth" });
+    }
+    firstPosition.current = false;
+  }, [tab]);
+
   return (
     <div className="page vehicle-page">
       <a className="back-link" href="#/"><Icon name="arrowLeft" size={16} /> My garage</a>
       <VehicleHero vehicle={vehicle} garage={garage} />
 
-      <nav className="tabs" aria-label="Vehicle sections">
+      <nav className="tabs" aria-label="Vehicle sections" ref={tabBar}>
         {tabs.map((item) => (
           <a key={item.id} href={routeHref({ name: "vehicle", id: vehicle.id, tab: item.id })}
             aria-current={tab === item.id ? "page" : undefined}>
