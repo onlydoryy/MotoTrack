@@ -21,7 +21,7 @@ Built with React, TypeScript and Vite, with Supabase for accounts, the database,
 - **Import from older versions.** Vehicles saved in the browser by earlier versions of MotoTrack can be imported into your account.
 - **Irish registration lookup (experimental).** Fill in vehicle details from an Irish number plate. This has not been tested with live provider credentials. See [docs/REGISTRATION_LOOKUP.md](docs/REGISTRATION_LOOKUP.md).
 
-Keyboard: press <kbd>N</kbd> anywhere to add a vehicle, and <kbd>Esc</kbd> to close a dialog or menu.
+Keyboard: <kbd>Ctrl</kbd>+<kbd>K</kbd> (or <kbd>/</kbd>) opens quick search, <kbd>N</kbd> adds a vehicle, and <kbd>Esc</kbd> closes a dialog or menu. MotoTrack can also be installed to a phone or desktop from the browser menu.
 
 ## Getting started
 

@@ -1,10 +1,11 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { useBackend } from "../data/backend";
 import { useGarage } from "../data/useGarage";
 import { useVehicleOffers } from "../data/useVehicleOffers";
 import { useUi } from "../components/ui";
 import Icon from "../components/Icon";
 import AppHeader from "./AppHeader";
+import CommandPalette from "./CommandPalette";
 import { navigate, pageKey, useRoute } from "./router";
 import { useAccount } from "../features/account/useAccount";
 import GaragePage from "../features/garage/GaragePage";
@@ -29,6 +30,10 @@ export default function App() {
   const offers = useVehicleOffers(backend);
   const account = useAccount(backend);
   const [adding, setAdding] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const openAdd = useCallback(() => setAdding(true), []);
+  const { theme, setTheme } = account;
+  const toggleTheme = useCallback(() => void setTheme(theme === "dark" ? "bright" : "dark"), [theme, setTheme]);
 
   // Write failures appear as a toast; load failures get a full-page message below.
   const { ready, error, clearError } = garage;
@@ -45,14 +50,24 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [key]);
 
-  // Keyboard shortcut: "n" opens Add vehicle from anywhere outside a text field.
+  // Keyboard shortcuts: Ctrl/⌘+K (or "/") opens quick search, "n" opens Add vehicle.
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement;
-      if (event.key !== "n" || event.metaKey || event.ctrlKey || event.altKey) return;
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        if (!document.querySelector("dialog[open]")) setSearching(true);
+        return;
+      }
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (target.closest("input, textarea, select, [contenteditable], dialog")) return;
-      event.preventDefault();
-      setAdding(true);
+      if (event.key === "/") {
+        event.preventDefault();
+        setSearching(true);
+      } else if (event.key === "n") {
+        event.preventDefault();
+        setAdding(true);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -92,7 +107,7 @@ export default function App() {
   return (
     <div className="app">
       <div className={`progress-bar ${garage.busy ? "is-active" : ""}`} aria-hidden="true" />
-      <AppHeader route={route} account={account} offerCount={offers.offers.length} onAdd={() => setAdding(true)} />
+      <AppHeader route={route} account={account} offerCount={offers.offers.length} onAdd={openAdd} onSearch={() => setSearching(true)} />
 
       {backend.kind === "demo" && (
         <div className="demo-banner">
@@ -118,6 +133,11 @@ export default function App() {
       <main className="app-main" key={key}>
         <Suspense fallback={<div className="page-loading"><span className="spinner" /></div>}>{renderPage()}</Suspense>
       </main>
+
+      {searching && (
+        <CommandPalette vehicles={garage.vehicles} theme={theme} onClose={() => setSearching(false)}
+          onAddVehicle={openAdd} onToggleTheme={toggleTheme} />
+      )}
 
       {adding && (
         <AddVehicleDialog

@@ -61,6 +61,7 @@ export default function SettingsPage({ account }: { account: AccountState }) {
       <section className="card card-pad settings-section animate-in">
         <h2>Keyboard shortcuts</h2>
         <dl className="shortcuts">
+          <div><dt><kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd></dt><dd>Quick search: jump to a vehicle, page or action</dd></div>
           <div><dt><kbd>N</kbd></dt><dd>Add a vehicle</dd></div>
           <div><dt><kbd>Esc</kbd></dt><dd>Close a dialog or menu</dd></div>
         </dl>

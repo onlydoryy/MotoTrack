@@ -29,6 +29,8 @@
   background: color-mix(in srgb, var(--canvas) 78%, transparent);
   backdrop-filter: saturate(160%) blur(14px);
   -webkit-backdrop-filter: saturate(160%) blur(14px);
+  /* Clear the notch / status bar when installed as an app. */
+  padding-top: env(safe-area-inset-top);
 }
 .app-header-inner {
   display: flex;
@@ -276,3 +278,27 @@
 
 /* Shown briefly while a lazily-loaded page downloads. */
 .page-loading { display: grid; place-items: center; min-height: 40vh; color: var(--muted); }
+
+/* Quick-search trigger in the header; collapses to an icon on small screens. */
+.header-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.header-search:hover { border-color: var(--line-strong); color: var(--ink); }
+.header-search span { min-width: 90px; text-align: left; }
+.header-search kbd { height: 22px; min-width: 0; font-size: 0.7rem; }
+@media (max-width: 900px) {
+  .header-search { width: 40px; padding: 0; justify-content: center; }
+  .header-search span, .header-search kbd { display: none; }
+}

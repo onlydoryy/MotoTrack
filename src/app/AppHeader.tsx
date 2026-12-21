@@ -9,7 +9,10 @@ import type { AccountState } from "../features/account/useAccount";
 import { routeHref } from "./router";
 import type { Route } from "./router";
 
-type Props = { route: Route; account: AccountState; offerCount: number; onAdd: () => void };
+// Show the right shortcut key in the search button.
+const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform);
+
+type Props = { route: Route; account: AccountState; offerCount: number; onAdd: () => void; onSearch: () => void };
 
 const mainNav: { name: "garage" | "insights"; label: string; icon: IconName }[] = [
   { name: "garage", label: "Garage", icon: "home" },
@@ -24,7 +27,7 @@ const menuLinks: { name: Route["name"]; label: string; icon: IconName }[] = [
 ];
 
 // Sticky top bar: logo, main navigation, quick add and the account menu.
-export default function AppHeader({ route, account, offerCount, onAdd }: Props) {
+export default function AppHeader({ route, account, offerCount, onAdd, onSearch }: Props) {
   const backend = useBackend();
   const ui = useUi();
   const [open, setOpen] = useState(false);
@@ -75,6 +78,11 @@ export default function AppHeader({ route, account, offerCount, onAdd }: Props) 
         </nav>
 
         <div className="header-actions">
+          <button type="button" className="header-search" onClick={onSearch} aria-label="Quick search" title="Quick search (Ctrl K)">
+            <Icon name="search" size={17} />
+            <span>Search</span>
+            <kbd>{isMac ? "⌘" : "Ctrl"} K</kbd>
+          </button>
           <button type="button" className="btn btn-primary header-add" onClick={onAdd} title="Add vehicle (N)">
             <Icon name="plus" />
             <span>Add vehicle</span>
