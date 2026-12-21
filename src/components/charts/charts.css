@@ -1,0 +1,125 @@
+/* Small, dependency-free charts. Single series use the brand hue; guides stay recessive. */
+
+.chart { margin: 0; position: relative; }
+
+/* ---------- Bar chart ---------- */
+
+.bar-chart {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding-top: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.chart-guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px dashed var(--line);
+  pointer-events: none;
+}
+.chart-guide small {
+  position: absolute;
+  right: 0;
+  top: -18px;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.bar-slot {
+  flex: 1;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 6px 6px 0 0;
+  transition: background var(--fast) var(--ease);
+}
+.bar-slot:hover, .bar-slot.is-active { background: var(--brand-soft); }
+
+.bar {
+  width: min(70%, 26px);
+  min-height: 0;
+  border-radius: 4px 4px 0 0;
+  background: var(--brand);
+  opacity: 0.85;
+  transform-origin: bottom;
+  animation: grow-up var(--slow) var(--ease) both;
+  transition: opacity var(--fast) var(--ease);
+}
+.bar-slot.is-active .bar { opacity: 1; }
+
+@keyframes grow-up { from { transform: scaleY(0); } }
+
+.bar-labels {
+  display: flex;
+  gap: 2px;
+  margin-top: 6px;
+}
+.bar-labels span {
+  flex: 1;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.7rem;
+  transition: color var(--fast) var(--ease);
+}
+.bar-labels span.is-active { color: var(--ink); font-weight: 650; }
+
+/* ---------- Line chart ---------- */
+
+.line-chart-plot { position: relative; }
+.line-chart svg { display: block; width: 100%; overflow: visible; touch-action: pan-y; }
+.chart-gridline { stroke: var(--line); stroke-dasharray: 4 4; }
+.chart-line { fill: none; stroke: var(--brand); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart-crosshair { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+
+.line-marker {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 0 0 2px var(--surface);
+  pointer-events: none;
+  transition: transform var(--fast) var(--ease);
+}
+.line-marker.is-active { transform: scale(1.6); }
+
+.line-x-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.line-x-labels span { display: grid; }
+.line-x-labels span:last-child { text-align: right; }
+.line-x-labels strong { color: var(--ink-2); font-size: 0.8rem; }
+
+/* ---------- Shared tooltip ---------- */
+
+.chart-tooltip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  z-index: 2;
+  display: grid;
+  gap: 1px;
+  padding: 6px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  transform: translate(-50%, -4px);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: fade-in var(--fast) var(--ease);
+}
+.line-chart .chart-tooltip { bottom: auto; transform: translate(-50%, -100%); }
+.chart-tooltip small { color: var(--muted); font-size: 0.72rem; }
+.chart-tooltip strong { font-size: 0.9rem; }

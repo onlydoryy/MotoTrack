@@ -1,0 +1,111 @@
+/* Design tokens: every colour, radius, shadow and timing in the app comes from here.
+   Dark is the default theme; [data-theme="bright"] on <html> switches to the light palette. */
+
+:root {
+  /* Brand */
+  --brand: #c6e35c;
+  --brand-strong: #d7f06f;
+  --brand-ink: #141a08;
+
+  /* Surfaces */
+  --canvas: #0a0e13;
+  --canvas-glow: #17221a;
+  --surface: #11171f;
+  --surface-2: #161e28;
+  --surface-3: #1d2733;
+  --overlay: rgb(4 7 10 / 72%);
+
+  /* Lines and text */
+  --line: #222d39;
+  --line-strong: #314052;
+  --ink: #eaf0f5;
+  --ink-2: #b3c0cc;
+  --muted: #8494a4;
+  --link: #cde874;
+
+  /* Status */
+  --good: #5fd48c;
+  --good-soft: rgb(95 212 140 / 14%);
+  --warning: #f3b64e;
+  --warning-soft: rgb(243 182 78 / 15%);
+  --bad: #f77d7d;
+  --bad-soft: rgb(247 125 125 / 14%);
+  --info: #74b8f5;
+  --info-soft: rgb(116 184 245 / 14%);
+  --brand-soft: rgb(198 227 92 / 13%);
+
+  /* Category colours, used for dots and small accents */
+  --type-car: #74b8f5;
+  --type-motorcycle: #f3a94e;
+  --type-commercial: #b48cf2;
+  --type-other: #5fd48c;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 30%);
+  --shadow: 0 10px 30px rgb(0 0 0 / 32%);
+  --shadow-lg: 0 30px 80px rgb(0 0 0 / 50%);
+
+  /* Type */
+  --font-body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Manrope", "DM Sans", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --fast: 140ms;
+  --normal: 240ms;
+  --slow: 420ms;
+
+  /* Layout */
+  --page-width: 1240px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --header-height: 64px;
+
+  color-scheme: dark;
+}
+
+:root[data-theme="bright"] {
+  --brand: #c6e35c;
+  --brand-strong: #b5d444;
+  --brand-ink: #141a08;
+
+  --canvas: #f3f5f7;
+  --canvas-glow: #e8f2d4;
+  --surface: #ffffff;
+  --surface-2: #f6f8fa;
+  --surface-3: #ebeff3;
+  --overlay: rgb(20 28 36 / 45%);
+
+  --line: #e0e6eb;
+  --line-strong: #c9d2da;
+  --ink: #15202a;
+  --ink-2: #3d4c59;
+  --muted: #687886;
+  --link: #4d6b0c;
+
+  --good: #1d8a4b;
+  --good-soft: rgb(29 138 75 / 11%);
+  --warning: #a56500;
+  --warning-soft: rgb(214 140 20 / 14%);
+  --bad: #c43a3a;
+  --bad-soft: rgb(196 58 58 / 10%);
+  --info: #2569b0;
+  --info-soft: rgb(37 105 176 / 10%);
+  --brand-soft: rgb(125 165 20 / 13%);
+
+  --type-car: #2f7fd0;
+  --type-motorcycle: #d4800f;
+  --type-commercial: #7c55c9;
+  --type-other: #23955a;
+
+  --shadow-sm: 0 1px 2px rgb(16 24 32 / 8%);
+  --shadow: 0 10px 30px rgb(16 24 32 / 10%);
+  --shadow-lg: 0 30px 80px rgb(16 24 32 / 22%);
+
+  color-scheme: light;
+}

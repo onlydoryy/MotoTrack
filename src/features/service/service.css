@@ -1,0 +1,152 @@
+/* Service history: summary bar, record cards and the log/edit form. */
+
+.history-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 32px;
+  margin-bottom: 20px;
+  padding: 16px 20px;
+}
+.history-summary > div { display: grid; }
+.history-summary strong { font-family: var(--font-display); font-size: 1.3rem; }
+.history-summary .btn { margin-left: auto; }
+
+.history-toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+.history-toolbar .search { flex: 1 1 240px; }
+
+.history-year { margin-bottom: 24px; }
+.history-year-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 4px 10px;
+  font-size: 1.05rem;
+}
+.history-year-title span { font-family: var(--font-body); font-size: 0.82rem; font-weight: 500; }
+.record-list { display: grid; gap: 8px; }
+
+.record-card {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  transition: border-color var(--fast) var(--ease), box-shadow var(--normal) var(--ease);
+}
+.record-card:hover { border-color: var(--line-strong); }
+.record-card.is-open { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.record-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.record-icon { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 12px; background: var(--brand-soft); color: var(--link); }
+.is-repair .record-icon { background: color-mix(in srgb, var(--type-motorcycle) 16%, transparent); color: var(--type-motorcycle); }
+.record-main { display: grid; flex: 1; min-width: 0; }
+.record-main strong { overflow: hidden; font-size: 0.95rem; text-overflow: ellipsis; white-space: nowrap; }
+.record-main small { font-size: 0.8rem; }
+.record-side { display: grid; justify-items: end; gap: 2px; }
+.record-side strong { font-size: 0.95rem; }
+.record-receipts { display: inline-flex; align-items: center; gap: 4px; font-size: 0.78rem; }
+.record-chevron { flex: none; color: var(--muted); transition: transform var(--normal) var(--ease); }
+.is-open .record-chevron { transform: rotate(180deg); }
+
+.record-details { display: grid; gap: 14px; padding: 4px 16px 16px 68px; }
+.record-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.record-items li { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; }
+.record-items .icon { color: var(--good); flex: none; }
+.record-notes { padding: 10px 12px; border-radius: 10px; background: var(--surface-2); color: var(--ink-2); font-size: 0.88rem; }
+.record-receipt-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+.record-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.record-actions .chip { margin-right: auto; }
+
+@media (max-width: 600px) {
+  .record-details { padding-left: 16px; }
+  .history-summary .btn { width: 100%; margin-left: 0; }
+}
+
+/* ---------- Receipts ---------- */
+
+.receipt-strip { display: flex; flex-wrap: wrap; gap: 10px; }
+.receipt-thumb {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+  transition: transform var(--fast) var(--ease);
+}
+a.receipt-thumb:hover { transform: scale(1.04); }
+.receipt-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.receipt-remove {
+  position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 24px; height: 24px;
+  border: 0; border-radius: 50%; background: rgb(0 0 0 / 60%); color: #fff;
+}
+.receipt-add {
+  display: grid; place-content: center; justify-items: center; gap: 4px; width: 84px; height: 84px;
+  border: 2px dashed var(--line-strong); border-radius: 12px; color: var(--muted); cursor: pointer;
+  transition: border-color var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.receipt-add:hover { border-color: var(--brand); color: var(--ink); }
+.receipt-add small { font-size: 0.72rem; font-weight: 600; }
+
+/* ---------- Service form ---------- */
+
+.kind-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.kind-switch button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto;
+  column-gap: 12px;
+  align-items: center;
+  padding: 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  text-align: left;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.kind-switch button:hover { border-color: var(--line-strong); }
+.kind-switch button.is-active { border-color: var(--brand); background: var(--brand-soft); }
+.kind-icon { grid-row: span 2; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--surface-3); color: var(--ink-2); }
+.is-active .kind-icon { background: var(--brand); color: var(--brand-ink); }
+.kind-switch small { color: var(--muted); font-size: 0.78rem; }
+
+.maintenance-picker { display: grid; gap: 12px; }
+.selected-jobs { display: flex; flex-wrap: wrap; gap: 6px; }
+.job-chip { border: 0; cursor: pointer; animation: pop-in var(--normal) var(--ease-spring); }
+.job-chip:hover { filter: brightness(1.15); }
+.job-groups { display: grid; gap: 6px; }
+.job-group { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); }
+.job-group-toggle {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 11px 14px;
+  border: 0; background: none; font-weight: 650; text-align: left;
+}
+.job-group-toggle span:first-of-type { flex: 1; }
+.job-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr)); gap: 6px; padding: 0 10px 10px; animation: fade-in var(--normal) var(--ease); }
+.job-option {
+  display: flex; align-items: center; gap: 10px; padding: 9px 10px; border: 1px solid transparent;
+  border-radius: 10px; background: var(--surface); font-size: 0.88rem; cursor: pointer;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.job-option:hover { border-color: var(--line-strong); }
+.job-option.is-checked { border-color: var(--brand); background: var(--brand-soft); }
+.job-option input { position: absolute; opacity: 0; pointer-events: none; }
+.job-option:has(input:focus-visible) { outline: 2px solid var(--brand); outline-offset: 2px; }
+.job-check {
+  display: grid; place-items: center; width: 20px; height: 20px; flex: none;
+  border: 1.5px solid var(--line-strong); border-radius: 6px; color: transparent;
+  transition: all var(--fast) var(--ease);
+}
+.is-checked .job-check { border-color: var(--brand); background: var(--brand); color: var(--brand-ink); transform: scale(1.05); }
+.custom-job { display: flex; gap: 8px; }
+.custom-job .input { flex: 1; }

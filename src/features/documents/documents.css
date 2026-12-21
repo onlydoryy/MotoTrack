@@ -1,0 +1,97 @@
+/* Vehicle documents: folder sidebar, file list and drag-and-drop upload. */
+
+.documents {
+  position: relative;
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.folder-list { display: grid; gap: 2px; padding: 8px; }
+.folder {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--ink-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: left;
+  transition: background var(--fast) var(--ease), color var(--fast) var(--ease);
+}
+.folder span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folder small { color: var(--muted); font-size: 0.76rem; }
+.folder .icon { color: var(--muted); }
+.folder:hover { background: var(--surface-2); color: var(--ink); }
+.folder[aria-current="true"] { background: var(--brand-soft); color: var(--ink); }
+.folder[aria-current="true"] .icon { color: var(--link); }
+.folder-new { justify-content: flex-start; margin-top: 6px; }
+
+.document-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.document-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  transition: background var(--fast) var(--ease);
+}
+.document-row:hover { background: var(--surface-3); }
+.file-badge {
+  display: grid; place-items: center; width: 40px; height: 46px; flex: none;
+  border-radius: 8px 14px 8px 8px; background: var(--info-soft); color: var(--info);
+  font-size: 0.66rem; font-weight: 800; letter-spacing: 0.04em;
+}
+.file-pdf { background: var(--bad-soft); color: var(--bad); }
+.file-img { background: var(--good-soft); color: var(--good); }
+.document-name { display: grid; flex: 1; min-width: 0; }
+.document-name strong { overflow: hidden; font-size: 0.92rem; text-overflow: ellipsis; white-space: nowrap; }
+.document-name small { font-size: 0.78rem; }
+.document-actions { display: flex; align-items: center; gap: 4px; }
+
+.drop-zone {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 48px 20px;
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-lg);
+  color: var(--ink-2);
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--fast) var(--ease), background var(--fast) var(--ease);
+}
+.drop-zone:hover { border-color: var(--brand); background: var(--brand-soft); }
+.drop-zone > .icon { color: var(--link); }
+
+.drop-overlay {
+  position: absolute;
+  inset: -8px;
+  z-index: 5;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  border: 2px dashed var(--brand);
+  border-radius: var(--radius-xl);
+  background: color-mix(in srgb, var(--canvas) 82%, transparent);
+  color: var(--ink);
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+  animation: fade-in var(--fast) var(--ease);
+}
+.drop-overlay .icon { color: var(--link); animation: float 1.6s var(--ease) infinite; }
+
+@media (max-width: 760px) {
+  .documents { grid-template-columns: 1fr; }
+  .folder-list { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .folder { width: auto; flex: none; }
+  .folder-new { margin: 0; flex: none; }
+  .document-actions select { max-width: 110px; }
+}

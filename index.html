@@ -1,20 +1,27 @@
 <!doctype html>
-<!-- Entry HTML: Vite loads the React app into #root. Most visible UI is defined in src/App.tsx. -->
 <html lang="en">
   <head>
-    <!-- UTF-8 supports standard international characters. -->
     <meta charset="UTF-8" />
-    <!-- Browser tab icon for MotoTrack. -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <!-- Makes the layout scale correctly on phones and tablets. -->
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <!-- Text shown in the browser tab. -->
-    <title>vehicle-records</title>
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="MotoTrack" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="description" content="MotoTrack keeps your vehicles' motor tax, NCT, service history, costs and documents in one place." />
+    <meta name="theme-color" content="#0a0e13" />
+    <title>MotoTrack · Your digital garage</title>
+    <!-- Fonts: DM Sans for text, Manrope for headings. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet" />
+    <!-- Apply the remembered theme before the first paint to avoid a flash. -->
+    <script>
+      try { document.documentElement.dataset.theme = localStorage.getItem("mototrack-theme") === "bright" ? "bright" : "dark"; } catch {}
+    </script>
   </head>
   <body>
-    <!-- React mounts the interactive application inside this element. -->
     <div id="root"></div>
-    <!-- Vite/TypeScript entry point; it starts the React app. -->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
